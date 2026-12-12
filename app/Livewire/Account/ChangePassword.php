@@ -13,6 +13,8 @@ use Livewire\Component;
 #[Title('Ganti Kata Sandi — SIP-UKM')]
 class ChangePassword extends Component
 {
+    public string $current_password = '';
+
     public string $password = '';
 
     public string $password_confirmation = '';
@@ -22,8 +24,12 @@ class ChangePassword extends Component
         abort_unless(Auth::user()->isActive(), 403);
 
         $this->validate([
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8), 'different:current_password'],
             'password_confirmation' => ['required', 'string'],
+        ], [
+            'current_password.current_password' => 'Kata sandi saat ini tidak cocok.',
+            'password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
         ]);
 
         Auth::user()->update([

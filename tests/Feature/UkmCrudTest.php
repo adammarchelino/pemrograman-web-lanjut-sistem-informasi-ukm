@@ -55,7 +55,10 @@ it('filters ukm by search term and status', function () {
         ->assertDontSee('UKM Musik Nada');
 });
 
-it('allows kemahasiswaan to create a new ukm', function () {
+it('allows kemahasiswaan to create a new ukm with its sk document', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+
     $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
 
     Livewire::actingAs($kemahasiswaan)
@@ -68,6 +71,9 @@ it('allows kemahasiswaan to create a new ukm', function () {
         ->set('form.misi', '1. Mengadakan workshop riset.')
         ->set('form.email_kontak', 'ristek@poliwangi.ac.id')
         ->set('form.nomor_kontak', '081234567890')
+        ->set('form.sk_nomor', 'SK/123/UN26/UKM/2026')
+        ->set('form.sk_tanggal', '2026-01-15')
+        ->set('skUpload', UploadedFile::fake()->create('sk-ukm.pdf', 200, 'application/pdf'))
         ->set('form.status', 'aktif')
         ->set('form.status_pendaftaran_anggota', 'dibuka')
         ->call('save')
@@ -75,13 +81,50 @@ it('allows kemahasiswaan to create a new ukm', function () {
         ->assertSet('showFormModal', false);
 
     expect(Ukm::where('nama', 'UKM Riset dan Teknologi')->exists())->toBeTrue();
-    $created = Ukm::where('nama', 'UKM Riset dan Teknologi')->first();
+    $created = Ukm::where('nama', 'UKM Riset dan Teknologi')->firstOrFail();
     expect($created->status)->toBe('aktif')
-        ->and($created->status_pendaftaran_anggota)->toBe('dibuka');
+        ->and($created->status_pendaftaran_anggota)->toBe('dibuka')
+        ->and($created->sk_nomor)->toBe('SK/123/UN26/UKM/2026')
+        ->and($created->punyaSk())->toBeTrue();
+
+    Storage::disk('local')->assertExists($created->sk_path);
+});
+
+it('requires a sk document and sk identity when activating a ukm', function () {
+    Storage::fake('local');
+
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+
+    Livewire::actingAs($kemahasiswaan)
+        ->test(UkmIndex::class)
+        ->call('openCreateModal')
+        ->set('form.nama', 'UKM Tanpa SK')
+        ->set('form.deskripsi', 'UKM yang belum menyerahkan SK.')
+        ->set('form.status', 'aktif')
+        ->set('form.status_pendaftaran_anggota', 'ditutup')
+        ->call('save')
+        ->assertHasErrors(['skUpload', 'form.sk_nomor', 'form.sk_tanggal']);
+
+    expect(Ukm::where('nama', 'UKM Tanpa SK')->exists())->toBeFalse();
+});
+
+it('rejects a non-document file as the sk upload', function () {
+    Storage::fake('local');
+
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+
+    Livewire::actingAs($kemahasiswaan)
+        ->test(UkmIndex::class)
+        ->call('openCreateModal')
+        ->set('form.nama', 'UKM Dokumen Salah')
+        ->set('skUpload', UploadedFile::fake()->create('sk-ukm.docx', 100, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
+        ->call('save')
+        ->assertHasErrors(['skUpload' => 'mimes']);
 });
 
 it('uploads and previews a ukm logo before saving it', function () {
     Storage::fake('public');
+    Storage::fake('local');
     $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
 
     Livewire::actingAs($kemahasiswaan)
@@ -89,6 +132,9 @@ it('uploads and previews a ukm logo before saving it', function () {
         ->call('openCreateModal')
         ->set('form.nama', 'UKM Desain')
         ->set('form.deskripsi', 'Wadah kreativitas desain mahasiswa.')
+        ->set('form.sk_nomor', 'SK/9/UN26/UKM/2026')
+        ->set('form.sk_tanggal', '2026-02-01')
+        ->set('skUpload', UploadedFile::fake()->create('sk-ukm.pdf', 200, 'application/pdf'))
         ->set('logoUpload', UploadedFile::fake()->image('logo.png', 100, 100))
         ->assertHasNoErrors()
         ->assertSee('Pratinjau logo UKM')
@@ -212,6 +258,43 @@ it('prevents pengurus ukm from creating new ukm or updating other ukm', function
     expect(Gate::forUser($pengurusA)->allows('create', Ukm::class))->toBeFalse()
         ->and(Gate::forUser($pengurusA)->allows('update', $ukmA))->toBeFalse()
         ->and(Gate::forUser($pengurusA)->allows('update', $ukmB))->toBeFalse();
+});
+
+it('refuses to activate a ukm that has no sk document', function () {
+    $ukm = Ukm::factory()->create([
+        'status' => 'nonaktif',
+        'sk_path' => null,
+        'sk_nomor' => null,
+        'sk_tanggal' => null,
+    ]);
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+
+    Livewire::actingAs($kemahasiswaan)
+        ->test(UkmIndex::class)
+        ->call('confirmActivate', $ukm->id)
+        ->call('activate')
+        ->assertDispatched('toast-show');
+
+    expect($ukm->fresh()->status)->toBe('nonaktif');
+});
+
+it('serves the sk document only to kemahasiswaan and the related ukm pengurus', function () {
+    Storage::fake('local');
+
+    $ukm = Ukm::factory()->create(['nama' => 'UKM Robotika']);
+    Storage::disk('local')->put($ukm->sk_path, 'dokumen sk');
+
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+    $pengurus = User::factory()->create([
+        'role' => 'pengurus_ukm',
+        'jabatan_ukm' => 'ketua',
+        'ukm_id' => $ukm->id,
+    ]);
+    $mahasiswa = User::factory()->create();
+
+    $this->actingAs($kemahasiswaan)->get(route('ukm.sk.show', $ukm))->assertOk();
+    $this->actingAs($pengurus)->get(route('ukm.sk.show', $ukm))->assertOk();
+    $this->actingAs($mahasiswa)->get(route('ukm.sk.show', $ukm))->assertForbidden();
 });
 
 it('allows kemahasiswaan to deactivate and activate ukm without deleting data', function () {

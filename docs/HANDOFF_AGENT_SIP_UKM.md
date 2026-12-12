@@ -38,7 +38,8 @@ Fakta dari repository dan riwayat kerja:
 
 ## 4. Keputusan dan Konteks Bisnis Penting
 
-- Akun Mahasiswa tidak perlu verifikasi email; semua Mahasiswa dapat langsung masuk setelah pendaftaran akun.
+- Akun Mahasiswa wajib memverifikasi email sebelum memakai aplikasi. Saat mendaftar, sistem mengirim kode 6 digit ke email pengguna (Gmail SMTP); kode disimpan sebagai hash, berlaku 10 menit, dan hanya bisa dipakai sekali. Sebelum verifikasi, pengguna hanya dapat membuka halaman verifikasi dan meminta kode baru.
+- Setiap UKM wajib memiliki dokumen SK (PDF/JPG/PNG maksimal 5 MB) beserta nomor dan tanggal SK. Dokumen disimpan pada disk privat dan hanya dapat dibuka oleh Kemahasiswaan serta pengurus UKM terkait. UKM tidak dapat diaktifkan sebelum SK diunggah.
 - Akun Pengurus UKM disiapkan/ditugaskan melalui alur UKM; satu Pengurus hanya mengelola UKM yang ditetapkan kepadanya.
 - Satu UKM dapat memiliki beberapa Pengurus. Peran yang digunakan mencakup Ketua, Pengurus Inti, dan Pengurus Divisi.
 - Ketua UKM ditetapkan oleh Kemahasiswaan. Ketua dapat mengubah deskripsi dan logo UKM, sedangkan nama dan status UKM tetap kewenangan Kemahasiswaan.

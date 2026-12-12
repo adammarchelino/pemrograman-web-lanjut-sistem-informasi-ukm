@@ -7,10 +7,12 @@ use App\Models\RegistrasiKegiatan;
 use App\Services\TiketPresensiService;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class PresensiKegiatan extends Component
 {
+    #[Locked]
     public Kegiatan $kegiatan;
 
     public string $kodeTiket = '';

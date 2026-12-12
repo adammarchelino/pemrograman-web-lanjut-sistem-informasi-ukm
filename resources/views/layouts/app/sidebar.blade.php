@@ -90,12 +90,12 @@
                                 <flux:menu.item icon="building-library" :href="route('ukm.catalog')" wire:navigate>Katalog UKM</flux:menu.item>
                             @endif
 
-                            @if ($user->role === \App\Models\User::ROLE_MAHASISWA)
+                            @if ($user->isMahasiswaMurni())
                                 <flux:menu.item icon="user-plus" :href="route('pendaftaran-anggota.create')" wire:navigate>Pendaftaran UKM</flux:menu.item>
                             @endif
 
                             {{-- Tiket hanya untuk mahasiswa murni; isMahasiswa() juga true untuk pengurus UKM. --}}
-                            @if ($user->role === \App\Models\User::ROLE_MAHASISWA)
+                            @if ($user->isMahasiswaMurni())
                                 <flux:menu.item icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>Kegiatan</flux:menu.item>
                                 <flux:menu.item icon="ticket" :href="route('tiket.index')" wire:navigate>Tiket Saya</flux:menu.item>
                             @endif

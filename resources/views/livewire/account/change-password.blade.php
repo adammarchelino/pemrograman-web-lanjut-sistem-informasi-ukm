@@ -12,6 +12,7 @@
 
     <x-ui.panel>
         <form wire:submit="save" class="space-y-5">
+            <flux:input wire:model="current_password" label="Kata sandi saat ini" type="password" required viewable autocomplete="current-password" placeholder="Kata sandi sementara dari pengurus" />
             <flux:input wire:model="password" label="Kata sandi baru" type="password" required viewable autocomplete="new-password" placeholder="Minimal 8 karakter" />
             <flux:input wire:model="password_confirmation" label="Ulangi kata sandi baru" type="password" required viewable autocomplete="new-password" placeholder="Ketik ulang kata sandi" />
 

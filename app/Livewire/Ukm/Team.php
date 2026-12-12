@@ -132,7 +132,6 @@ class Team extends Component
             'ukm_id' => $ukm->id,
             'jabatan_ukm' => 'divisi',
             'divisi_ukm_id' => (int) $this->member['division_id'],
-            'email_verified_at' => $student->email_verified_at ?? now(),
         ]);
 
         $this->reset('candidateId', 'lookupStudent');

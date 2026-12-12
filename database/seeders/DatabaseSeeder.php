@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Keep the starter kit's local test account, but make seeding repeatable.
-        User::firstOrCreate(['email' => 'test@example.com'], [
+        $testUser = User::firstOrCreate(['email' => 'test@example.com'], [
             'name' => 'Test User',
             'password' => Hash::make('password'),
             'role' => 'mahasiswa',
@@ -46,6 +46,14 @@ class DatabaseSeeder extends Seeder
             'nim' => '2026000001',
             'role' => 'mahasiswa',
         ]);
+
+        // Akun demo disiapkan langsung terverifikasi agar data contoh tetap
+        // dapat dipakai tanpa mengirim kode ke email palsu.
+        foreach ([$testUser, $mahasiswa] as $akunDemo) {
+            if (! $akunDemo->hasVerifiedEmail()) {
+                $akunDemo->markEmailAsVerified();
+            }
+        }
 
         $dataUkm = [
             [

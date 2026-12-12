@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\VerifikasiKodeEmailController;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Dashboard\Index as DashboardIndex;
 use App\Livewire\Kegiatan\Index as KegiatanIndex;
@@ -17,7 +18,10 @@ use App\Livewire\Ukm\Team as UkmTeam;
 use App\Livewire\Users\Index as UserIndex;
 use App\Models\Keanggotaan;
 use App\Models\Ukm;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     $ukmAktif = Ukm::query()
@@ -25,10 +29,13 @@ Route::get('/', function () {
         ->with(['divisi' => fn ($query) => $query->orderBy('nama')])
         ->withCount(['keanggotaan as anggota_aktif_count' => fn ($query) => $query->where('status', 'aktif')])
         ->orderBy('nama')
-        ->get(['id', 'nama', 'logo', 'deskripsi', 'status_pendaftaran_anggota']);
+        ->get([
+            'id', 'nama', 'logo', 'deskripsi', 'status_pendaftaran_anggota',
+            'pendaftaran_anggota_dibuka_pada', 'pendaftaran_anggota_ditutup_pada',
+        ]);
 
     // Kartu contoh di hero memakai unit yang benar-benar sedang membuka penerimaan.
-    $ukmSorotan = $ukmAktif->firstWhere('status_pendaftaran_anggota', Ukm::OPREC_DIBUKA)
+    $ukmSorotan = $ukmAktif->first(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
         ?? $ukmAktif->first();
 
     return view('welcome', [
@@ -38,19 +45,26 @@ Route::get('/', function () {
         'totalUkm' => Ukm::query()->count(),
         'totalAktif' => $ukmAktif->count(),
         'anggotaAktif' => Keanggotaan::query()->where('status', 'aktif')->distinct()->count('user_id'),
-        'pendaftaranDibuka' => $ukmAktif->where('status_pendaftaran_anggota', Ukm::OPREC_DIBUKA)->count(),
+        'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
     ]);
 })->name('home');
 
 // Ganti password akun
-Route::middleware(['auth', 'account.active'])
+Route::middleware(['auth', 'account.active', 'verified'])
     ->get('account/password/change', ChangePassword::class)
     ->name('account.password.change');
+
+// Verifikasi email memakai kode 6 digit yang dikirim ke email pengguna.
+Route::middleware(['auth'])
+    ->post('email/verify-code', VerifikasiKodeEmailController::class)
+    ->middleware('throttle:6,1')
+    ->name('verification.code.verify');
 
 // Halaman yang memerlukan autentikasi
 Route::middleware([
     'auth',
     'account.active',
+    'verified',
     'password.ready',
 ])->group(function () {
 
@@ -111,5 +125,21 @@ Route::middleware([
     )->name('pengurus.kegiatan.presensi');
 
 });
+
+// Dokumen SK disimpan pada disk privat; hanya Kemahasiswaan dan pengurus
+// UKM terkait yang boleh membukanya.
+Route::middleware(['auth', 'account.active', 'verified'])
+    ->get('ukm/{ukm}/sk', function (Ukm $ukm) {
+        $user = Auth::user();
+        $bolehAkses = $user instanceof User
+            && ($user->isKemahasiswaan() || (int) $user->ukm_id === (int) $ukm->id);
+
+        abort_unless($bolehAkses, 403);
+
+        $path = $ukm->sk_path;
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    })->name('ukm.sk.show');
 
 require __DIR__.'/settings.php';

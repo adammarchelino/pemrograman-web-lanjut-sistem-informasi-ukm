@@ -5,6 +5,7 @@ namespace App\Livewire\Mahasiswa;
 use App\Models\Keanggotaan;
 use App\Models\PendaftaranAnggota as ModelPendaftaranAnggota;
 use App\Models\Ukm;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,13 +25,13 @@ class PendaftaranAnggota extends Component
 
     public function mount(): void
     {
-        abort_unless(auth()->user()->role === 'mahasiswa', 403);
+        abort_unless($this->penggunaMurni() instanceof User, 403);
     }
 
     public function ajukan(): void
     {
-        $user = auth()->user();
-        abort_unless($user->role === 'mahasiswa', 403);
+        $user = $this->penggunaMurni();
+        abort_unless($user instanceof User, 403);
 
         $data = $this->validate([
             'ukmId' => ['required', 'integer', 'exists:ukm,id'],
@@ -79,12 +80,22 @@ class PendaftaranAnggota extends Component
         session()->flash('status', 'Pengajuan keanggotaan berhasil dikirim.');
     }
 
+    /**
+     * Hanya mahasiswa tanpa jabatan pengurus yang boleh mengajukan anggota.
+     */
+    private function penggunaMurni(): ?User
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->isMahasiswaMurni() ? $user : null;
+    }
+
     public function render(): View
     {
         $user = auth()->user();
         $ukms = Ukm::query()
             ->where('status', Ukm::STATUS_AKTIF)
-            ->where('status_pendaftaran_anggota', Ukm::OPREC_DIBUKA)
+            ->pendaftaranSedangDibuka()
             ->whereDoesntHave('pendaftaranAnggota', fn ($q) => $q->where('user_id', $user->id)->whereIn('status', ['pending', 'diterima']))
             ->whereDoesntHave('keanggotaan', fn ($q) => $q->where('user_id', $user->id)->where('status', 'aktif'))
             ->orderBy('nama')

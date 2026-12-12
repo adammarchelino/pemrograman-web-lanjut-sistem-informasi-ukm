@@ -29,7 +29,9 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Fortify::authenticateUsing(function (Request $request) {
-            $user = User::where('email', $request->input('email'))->first();
+            // Email disimpan dalam huruf kecil, jadi pencarian login pun dinormalisasi.
+            $email = Str::lower(trim((string) $request->input('email')));
+            $user = User::where('email', $email)->first();
 
             return $user && $user->isActive() && Hash::check($request->input('password'), $user->password)
                 ? $user

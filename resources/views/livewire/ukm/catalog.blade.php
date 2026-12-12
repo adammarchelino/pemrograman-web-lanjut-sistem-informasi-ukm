@@ -37,15 +37,20 @@
 
                         <div class="min-w-0">
                             <h2 class="line-clamp-2 text-base font-semibold leading-snug text-slate-950 dark:text-white">{{ $ukm->nama }}</h2>
-                            <x-ui.badge :tone="$ukm->isPendaftaranDibuka() ? 'positive' : 'negative'" class="mt-1.5">
-                                Pendaftaran {{ $ukm->isPendaftaranDibuka() ? 'dibuka' : 'ditutup' }}
-                            </x-ui.badge>
+                            <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                <x-ui.badge :tone="$ukm->isPendaftaranDibuka() ? 'positive' : 'negative'">
+                                    Pendaftaran {{ $ukm->isPendaftaranDibuka() ? 'dibuka' : 'ditutup' }}
+                                </x-ui.badge>
+                                <x-ui.badge :tone="$ukm->punyaSk() ? 'positive' : 'warning'">
+                                    SK {{ $ukm->punyaSk() ? 'terverifikasi' : 'belum ada' }}
+                                </x-ui.badge>
+                            </div>
                         </div>
                     </div>
 
                     <p class="flex-1 p-5 text-sm leading-6 text-slate-600 dark:text-zinc-400">{{ $ukm->deskripsi ?: 'Deskripsi UKM belum tersedia.' }}</p>
 
-                    @if (auth()->user()->role === \App\Models\User::ROLE_MAHASISWA)
+                    @if (auth()->user()->isMahasiswaMurni())
                         <div class="border-t border-slate-100 p-5 pt-4 dark:border-white/10">
                             @if ($ukm->sudah_menjadi_anggota)
                                 <div class="flex items-center justify-between gap-3">

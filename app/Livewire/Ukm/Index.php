@@ -3,7 +3,9 @@
 namespace App\Livewire\Ukm;
 
 use App\Models\Ukm;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -50,6 +52,10 @@ class Index extends Component
 
     public ?string $storedLogoPreviewUrl = null;
 
+    public ?TemporaryUploadedFile $skUpload = null;
+
+    public ?string $storedSkPath = null;
+
     // Form Data
     public array $form = [
         'nama' => '',
@@ -59,6 +65,8 @@ class Index extends Component
         'misi' => '',
         'email_kontak' => '',
         'nomor_kontak' => '',
+        'sk_nomor' => '',
+        'sk_tanggal' => '',
         'status' => Ukm::STATUS_AKTIF,
         'status_pendaftaran_anggota' => Ukm::OPREC_DITUTUP,
         'pendaftaran_anggota_dibuka_pada' => '',
@@ -101,6 +109,24 @@ class Index extends Component
                 Rule::unique('ukm', 'nama')->ignore($this->editingId),
             ],
             'logoUpload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'skUpload' => [
+                Rule::requiredIf(fn (): bool => $this->wajibDataSk() && $this->skTersimpan() === null),
+                'nullable',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:5120',
+            ],
+            'form.sk_nomor' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::requiredIf(fn (): bool => $this->wajibDataSk()),
+            ],
+            'form.sk_tanggal' => [
+                'nullable',
+                'date',
+                Rule::requiredIf(fn (): bool => $this->wajibDataSk()),
+            ],
             'form.deskripsi' => ['required', 'string'],
             'form.visi' => ['nullable', 'string'],
             'form.misi' => ['nullable', 'string'],
@@ -128,6 +154,11 @@ class Index extends Component
         'form.email_kontak.email' => 'Format email kontak tidak valid.',
         'form.status.required' => 'Status organisasi wajib dipilih.',
         'form.status_pendaftaran_anggota.required' => 'Status pendaftaran wajib dipilih.',
+        'skUpload.required' => 'Unggah dokumen SK terlebih dahulu sebelum UKM berstatus aktif.',
+        'skUpload.mimes' => 'Dokumen SK harus berupa PDF, JPG, atau PNG.',
+        'skUpload.max' => 'Ukuran dokumen SK maksimal 5 MB.',
+        'form.sk_nomor.required' => 'Nomor SK wajib diisi saat UKM berstatus aktif.',
+        'form.sk_tanggal.required' => 'Tanggal SK wajib diisi saat UKM berstatus aktif.',
     ];
 
     public function openCreateModal(): void
@@ -135,7 +166,7 @@ class Index extends Component
         $this->authorize('create', Ukm::class);
 
         $this->resetValidation();
-        $this->reset('logoUpload', 'storedLogoPreviewUrl');
+        $this->reset('logoUpload', 'storedLogoPreviewUrl', 'skUpload', 'storedSkPath');
         $this->editingId = null;
         $this->form = [
             'nama' => '',
@@ -145,6 +176,8 @@ class Index extends Component
             'misi' => '',
             'email_kontak' => '',
             'nomor_kontak' => '',
+            'sk_nomor' => '',
+            'sk_tanggal' => '',
             'status' => Ukm::STATUS_AKTIF,
             'status_pendaftaran_anggota' => Ukm::OPREC_DITUTUP,
             'pendaftaran_anggota_dibuka_pada' => '',
@@ -160,9 +193,10 @@ class Index extends Component
         $this->authorize('update', $ukm);
 
         $this->resetValidation();
-        $this->reset('logoUpload');
+        $this->reset('logoUpload', 'skUpload');
         $this->editingId = $ukm->id;
         $this->storedLogoPreviewUrl = $ukm->logoUrl();
+        $this->storedSkPath = $ukm->sk_path;
         $this->form = [
             'nama' => $ukm->nama,
             'logo' => (string) ($ukm->logo ?? ''),
@@ -171,10 +205,12 @@ class Index extends Component
             'misi' => (string) ($ukm->misi ?? ''),
             'email_kontak' => (string) ($ukm->email_kontak ?? ''),
             'nomor_kontak' => (string) ($ukm->nomor_kontak ?? ''),
+            'sk_nomor' => (string) ($ukm->sk_nomor ?? ''),
+            'sk_tanggal' => $this->formatTanggal($ukm->sk_tanggal, 'Y-m-d'),
             'status' => $ukm->status,
             'status_pendaftaran_anggota' => $ukm->status_pendaftaran_anggota,
-            'pendaftaran_anggota_dibuka_pada' => $ukm->pendaftaran_anggota_dibuka_pada ? $ukm->pendaftaran_anggota_dibuka_pada->format('Y-m-d\TH:i') : '',
-            'pendaftaran_anggota_ditutup_pada' => $ukm->pendaftaran_anggota_ditutup_pada ? $ukm->pendaftaran_anggota_ditutup_pada->format('Y-m-d\TH:i') : '',
+            'pendaftaran_anggota_dibuka_pada' => $this->formatTanggal($ukm->pendaftaran_anggota_dibuka_pada, 'Y-m-d\TH:i'),
+            'pendaftaran_anggota_ditutup_pada' => $this->formatTanggal($ukm->pendaftaran_anggota_ditutup_pada, 'Y-m-d\TH:i'),
         ];
 
         $this->showFormModal = true;
@@ -186,11 +222,13 @@ class Index extends Component
             $ukm = Ukm::findOrFail($this->editingId);
             $this->authorize('update', $ukm);
 
-            // Nama dan status UKM adalah kewenangan Kemahasiswaan. Nilai dari
-            // request non-Kemahasiswaan selalu dikembalikan ke data tersimpan.
-            if (! Auth::user()->isKemahasiswaan()) {
+            // Nama, status, dan dokumen SK adalah kewenangan Kemahasiswaan.
+            // Nilai dari request non-Kemahasiswaan dikembalikan ke data tersimpan.
+            if (! $this->bolehAturSk()) {
                 $this->form['nama'] = $ukm->nama;
                 $this->form['status'] = $ukm->status;
+                $this->form['sk_nomor'] = (string) ($ukm->sk_nomor ?? '');
+                $this->form['sk_tanggal'] = $this->formatTanggal($ukm->sk_tanggal, 'Y-m-d');
             }
 
             $this->validate();
@@ -200,9 +238,15 @@ class Index extends Component
                 return;
             }
 
-            $previousLogo = $ukm->logo;
+            $newSk = $this->storeUploadedSk();
+            if ($this->skUpload && ! $newSk) {
+                return;
+            }
 
-            $ukm->update([
+            $previousLogo = $ukm->logo;
+            $previousSk = $ukm->sk_path;
+
+            $payload = [
                 'nama' => $this->form['nama'],
                 'logo' => $newLogo ?? $ukm->logo,
                 'deskripsi' => $this->form['deskripsi'] ?: null,
@@ -214,9 +258,18 @@ class Index extends Component
                 'status_pendaftaran_anggota' => $this->form['status_pendaftaran_anggota'],
                 'pendaftaran_anggota_dibuka_pada' => $this->form['pendaftaran_anggota_dibuka_pada'] ?: null,
                 'pendaftaran_anggota_ditutup_pada' => $this->form['pendaftaran_anggota_ditutup_pada'] ?: null,
-            ]);
+            ];
+
+            if ($this->bolehAturSk()) {
+                $payload['sk_path'] = $newSk ?? $ukm->sk_path;
+                $payload['sk_nomor'] = $this->form['sk_nomor'] ?: null;
+                $payload['sk_tanggal'] = $this->form['sk_tanggal'] ?: null;
+            }
+
+            $ukm->update($payload);
 
             $this->deleteReplacedLogo($previousLogo, $ukm->logo);
+            $this->deleteReplacedSk($previousSk, $ukm->sk_path);
 
             $this->dispatch('toast-show', [
                 'heading' => 'Perubahan Tersimpan',
@@ -232,9 +285,17 @@ class Index extends Component
                 return;
             }
 
+            $newSk = $this->storeUploadedSk();
+            if ($this->skUpload && ! $newSk) {
+                return;
+            }
+
             $ukm = Ukm::create([
                 'nama' => $this->form['nama'],
                 'logo' => $newLogo,
+                'sk_path' => $newSk,
+                'sk_nomor' => $this->form['sk_nomor'] ?: null,
+                'sk_tanggal' => $this->form['sk_tanggal'] ?: null,
                 'deskripsi' => $this->form['deskripsi'] ?: null,
                 'visi' => $this->form['visi'] ?: null,
                 'misi' => $this->form['misi'] ?: null,
@@ -255,7 +316,7 @@ class Index extends Component
 
         $this->showFormModal = false;
         $this->editingId = null;
-        $this->reset('logoUpload', 'storedLogoPreviewUrl');
+        $this->reset('logoUpload', 'storedLogoPreviewUrl', 'skUpload', 'storedSkPath');
     }
 
     private function storeUploadedLogo(): ?string
@@ -280,6 +341,55 @@ class Index extends Component
         if ($previousLogo && $previousLogo !== $currentLogo && Str::startsWith($previousLogo, 'ukm-logos/')) {
             Storage::disk('public')->delete($previousLogo);
         }
+    }
+
+    private function storeUploadedSk(): ?string
+    {
+        if (! $this->skUpload) {
+            return null;
+        }
+
+        // SK adalah dokumen legal, jadi disimpan pada disk privat.
+        $path = $this->skUpload->store('sk-ukm', 'local');
+
+        if (! $path) {
+            $this->addError('skUpload', 'Dokumen SK gagal disimpan. Silakan unggah kembali.');
+
+            return null;
+        }
+
+        return $path;
+    }
+
+    private function deleteReplacedSk(?string $previousSk, ?string $currentSk): void
+    {
+        if ($previousSk && $previousSk !== $currentSk && Str::startsWith($previousSk, 'sk-ukm/')) {
+            Storage::disk('local')->delete($previousSk);
+        }
+    }
+
+    private function skTersimpan(): ?string
+    {
+        return $this->editingId
+            ? Ukm::query()->whereKey($this->editingId)->value('sk_path')
+            : null;
+    }
+
+    private function formatTanggal(mixed $nilai, string $format): string
+    {
+        return blank($nilai) ? '' : Carbon::parse($nilai)->format($format);
+    }
+
+    private function bolehAturSk(): bool
+    {
+        $user = Auth::user();
+
+        return $user instanceof User && $user->isKemahasiswaan();
+    }
+
+    private function wajibDataSk(): bool
+    {
+        return $this->bolehAturSk() && $this->form['status'] === Ukm::STATUS_AKTIF;
     }
 
     public function openDetailModal(int $id): void
@@ -336,6 +446,18 @@ class Index extends Component
         $ukm = Ukm::findOrFail($this->selectedUkmId);
         $this->authorize('toggleStatus', $ukm);
 
+        if (! $ukm->punyaSk()) {
+            $this->showActivateModal = false;
+            $this->selectedUkmId = null;
+            $this->dispatch('toast-show', [
+                'heading' => 'SK Belum Diunggah',
+                'text' => "Unggah dokumen SK {$ukm->nama} terlebih dahulu sebelum mengaktifkan UKM.",
+                'variant' => 'danger',
+            ]);
+
+            return;
+        }
+
         $ukm->update(['status' => Ukm::STATUS_AKTIF]);
 
         $this->dispatch('toast-show', [
@@ -354,7 +476,6 @@ class Index extends Component
             ->selectRaw('COUNT(*) as total')
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as aktif', [Ukm::STATUS_AKTIF])
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as nonaktif', [Ukm::STATUS_NONAKTIF])
-            ->selectRaw('SUM(CASE WHEN status_pendaftaran_anggota = ? THEN 1 ELSE 0 END) as pendaftaran_dibuka', [Ukm::OPREC_DIBUKA])
             ->first();
 
         $query = Ukm::query()
@@ -370,9 +491,11 @@ class Index extends Component
             ->when($this->filterStatus !== '', function ($q) {
                 $q->where('status', $this->filterStatus);
             })
-            ->when($this->filterPendaftaran !== '', function ($q) {
-                $q->where('status_pendaftaran_anggota', $this->filterPendaftaran);
-            })
+            ->when($this->filterPendaftaran === Ukm::OPREC_DIBUKA, fn ($q) => $q->pendaftaranSedangDibuka())
+            ->when($this->filterPendaftaran === Ukm::OPREC_DITUTUP, fn ($q) => $q->whereRaw(
+                '(status_pendaftaran_anggota <> ? OR (pendaftaran_anggota_dibuka_pada IS NOT NULL AND pendaftaran_anggota_dibuka_pada > ?) OR (pendaftaran_anggota_ditutup_pada IS NOT NULL AND pendaftaran_anggota_ditutup_pada < ?))',
+                [Ukm::OPREC_DIBUKA, now(), now()],
+            ))
             ->orderBy('nama', 'asc');
 
         $ukms = $query->paginate(10);
@@ -393,7 +516,7 @@ class Index extends Component
                 'total' => (int) $ukmCounts->total,
                 'aktif' => (int) $ukmCounts->aktif,
                 'nonaktif' => (int) $ukmCounts->nonaktif,
-                'pendaftaran_dibuka' => (int) $ukmCounts->pendaftaran_dibuka,
+                'pendaftaran_dibuka' => Ukm::query()->where('status', Ukm::STATUS_AKTIF)->pendaftaranSedangDibuka()->count(),
             ],
         ]);
     }

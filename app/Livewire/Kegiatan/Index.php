@@ -66,9 +66,7 @@ class Index extends Component
 
     private function bolehDaftar(User $user): bool
     {
-        // isMahasiswa() pada model juga dapat bernilai true untuk pengurus.
-        // Pada fitur ini, pendaftaran mandiri khusus akun mahasiswa non-pengurus.
-        return $user->isMahasiswa() && ! $user->isPengurusUkm();
+        return $user->isMahasiswaMurni();
     }
 
     public function bukaForm(): void

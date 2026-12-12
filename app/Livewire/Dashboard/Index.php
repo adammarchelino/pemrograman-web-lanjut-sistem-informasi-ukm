@@ -25,7 +25,6 @@ class Index extends Component
             $ukmCounts = Ukm::query()
                 ->selectRaw('COUNT(*) as total')
                 ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as aktif', [Ukm::STATUS_AKTIF])
-                ->selectRaw('SUM(CASE WHEN status_pendaftaran_anggota = ? THEN 1 ELSE 0 END) as pendaftaran_dibuka', [Ukm::OPREC_DIBUKA])
                 ->first();
 
             $userCounts = User::query()
@@ -38,7 +37,7 @@ class Index extends Component
             $stats = [
                 'ukm_total' => (int) $ukmCounts->total,
                 'ukm_aktif' => (int) $ukmCounts->aktif,
-                'ukm_oprec' => (int) $ukmCounts->pendaftaran_dibuka,
+                'ukm_oprec' => Ukm::query()->where('status', Ukm::STATUS_AKTIF)->pendaftaranSedangDibuka()->count(),
                 'users_total' => (int) $userCounts->total,
                 'users_mahasiswa' => (int) $userCounts->mahasiswa,
                 'users_pengurus' => (int) $userCounts->pengurus_ukm,

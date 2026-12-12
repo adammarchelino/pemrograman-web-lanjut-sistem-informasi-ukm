@@ -17,6 +17,9 @@ class UkmFactory extends Factory
         return [
             'nama' => ucfirst($nama),
             'logo' => null,
+            'sk_path' => 'sk-ukm/sk-'.fake()->unique()->numerify('####').'.pdf',
+            'sk_nomor' => 'SK/'.fake()->unique()->numerify('###').'/UKM/2026',
+            'sk_tanggal' => now()->subMonths(6)->toDateString(),
             'deskripsi' => fake()->paragraph(),
             'visi' => fake()->sentence(),
             'misi' => fake()->paragraph(),

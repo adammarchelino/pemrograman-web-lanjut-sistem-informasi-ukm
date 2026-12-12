@@ -6,11 +6,7 @@ parameters:
 			count: 1
 			path: app/Livewire/Dashboard/Index.php
 
-		-
-			message: '#^Access to an undefined property App\\Models\\Ukm\:\:\$pendaftaran_dibuka\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Dashboard/Index.php
+		
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Ukm\:\:\$total\.$#'
@@ -144,11 +140,7 @@ parameters:
 			count: 1
 			path: app/Livewire/Ukm/Index.php
 
-		-
-			message: '#^Access to an undefined property App\\Models\\Ukm\:\:\$pendaftaran_dibuka\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Ukm/Index.php
+		
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Ukm\:\:\$total\.$#'
@@ -156,11 +148,7 @@ parameters:
 			count: 1
 			path: app/Livewire/Ukm/Index.php
 
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Livewire/Ukm/Index.php
+		
 
 		-
 			message: '#^Method App\\Livewire\\Ukm\\Index\:\:rules\(\) return type has no value type specified in iterable type array\.$#'

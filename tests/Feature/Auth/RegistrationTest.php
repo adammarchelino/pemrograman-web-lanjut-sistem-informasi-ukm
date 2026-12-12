@@ -1,5 +1,7 @@
 <?php
 
+use App\Notifications\KodeVerifikasiEmail;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -13,6 +15,8 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    Notification::fake();
+
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
         'nim' => '362558302099',
@@ -25,5 +29,12 @@ test('new users can register', function () {
         ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
-    expect(auth()->user()->email_verified_at)->not->toBeNull();
+
+    $user = auth()->user();
+
+    expect($user)->not->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
+        ->and($user->email_verification_code)->not->toBeNull();
+
+    Notification::assertSentTo($user, KodeVerifikasiEmail::class);
 });

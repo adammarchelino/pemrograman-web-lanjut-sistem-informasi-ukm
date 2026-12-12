@@ -6,6 +6,7 @@ use App\Models\TiketKegiatan;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -13,16 +14,14 @@ use Livewire\Component;
 #[Title('Detail Tiket Acara')]
 class DetailTiket extends Component
 {
+    #[Locked]
     public TiketKegiatan $tiket;
 
     public function mount(string $kode_tiket): void
     {
         $user = Auth::user();
 
-        abort_unless(
-            $user && $user->isActive() && $user->role === User::ROLE_MAHASISWA && ! $user->isPengurusUkm(),
-            403
-        );
+        abort_unless($user instanceof User && $user->isMahasiswaMurni(), 403);
 
         $this->tiket = TiketKegiatan::with([
             'registrasiKegiatan.kegiatan.ukm',

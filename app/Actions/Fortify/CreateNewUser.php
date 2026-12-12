@@ -31,7 +31,6 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
             'role' => User::ROLE_MAHASISWA,
             'akun_aktif' => true,
-            'email_verified_at' => now(),
         ]);
     }
 }

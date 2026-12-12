@@ -17,10 +17,7 @@ class DaftarTiket extends Component
     {
         $user = Auth::user();
 
-        abort_unless(
-            $user && $user->isActive() && $user->role === User::ROLE_MAHASISWA && ! $user->isPengurusUkm(),
-            403
-        );
+        abort_unless($user instanceof User && $user->isMahasiswaMurni(), 403);
     }
 
     public function render()

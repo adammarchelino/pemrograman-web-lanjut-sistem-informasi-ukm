@@ -241,7 +241,7 @@ class Index extends Component
 
             $payload = [
                 'name' => $this->form['name'],
-                'email' => $this->form['email'],
+                'email' => strtolower(trim($this->form['email'])),
                 'nim' => $nim,
                 'role' => $this->form['role'],
                 'ukm_id' => $ukmId,
@@ -252,6 +252,17 @@ class Index extends Component
             if (! empty($this->form['password'])) {
                 $payload['password'] = Hash::make($this->form['password']);
                 $payload['wajib_ganti_password'] = $ukmId !== null;
+            }
+
+            // Jangan sampai peran terakhir Bagian Kemahasiswaan hilang.
+            if (
+                $user->isKemahasiswaan()
+                && $payload['role'] !== User::ROLE_KEMAHASISWAAN
+                && ! $this->adaKemahasiswaanLain($user->id)
+            ) {
+                throw ValidationException::withMessages([
+                    'form.role' => 'Minimal satu akun Bagian Kemahasiswaan harus tetap aktif.',
+                ]);
             }
 
             DB::transaction(function () use ($payload, $ukmId, $jabatan, $user) {
@@ -294,6 +305,15 @@ class Index extends Component
 
         $this->showFormModal = false;
         $this->editingUserId = null;
+    }
+
+    private function adaKemahasiswaanLain(int $userId): bool
+    {
+        return User::query()
+            ->where('role', User::ROLE_KEMAHASISWAAN)
+            ->where('akun_aktif', true)
+            ->whereKeyNot($userId)
+            ->exists();
     }
 
     private function ensureAvailableChair(?int $ukmId, ?string $jabatan, ?int $ignoreUserId = null): void

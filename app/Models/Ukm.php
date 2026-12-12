@@ -4,16 +4,24 @@ namespace App\Models;
 
 use Database\Factories\UkmFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'nama', 'logo', 'deskripsi', 'visi', 'misi', 'email_kontak', 'nomor_kontak', 'status',
+    'nama', 'logo', 'sk_path', 'sk_nomor', 'sk_tanggal', 'deskripsi', 'visi', 'misi', 'email_kontak', 'nomor_kontak', 'status',
     'status_pendaftaran_anggota', 'pendaftaran_anggota_dibuka_pada', 'pendaftaran_anggota_ditutup_pada',
 ])]
+
+/**
+ * @property Carbon|null $pendaftaran_anggota_dibuka_pada
+ * @property Carbon|null $pendaftaran_anggota_ditutup_pada
+ * @property Carbon|null $sk_tanggal
+ */
 class Ukm extends Model
 {
     protected $table = 'ukm';
@@ -26,6 +34,7 @@ class Ukm extends Model
         return [
             'pendaftaran_anggota_dibuka_pada' => 'datetime',
             'pendaftaran_anggota_ditutup_pada' => 'datetime',
+            'sk_tanggal' => 'date',
         ];
     }
 
@@ -42,9 +51,52 @@ class Ukm extends Model
         return $this->status === self::STATUS_AKTIF;
     }
 
+    /**
+     * Status pendaftaran dianggap terbuka hanya bila statusnya dibuka dan
+     * waktu sekarang berada di dalam periode yang ditetapkan.
+     */
     public function isPendaftaranDibuka(): bool
     {
-        return $this->status_pendaftaran_anggota === self::OPREC_DIBUKA;
+        if ($this->status_pendaftaran_anggota !== self::OPREC_DIBUKA) {
+            return false;
+        }
+
+        $sekarang = now();
+
+        if ($this->pendaftaran_anggota_dibuka_pada && $sekarang->lt($this->pendaftaran_anggota_dibuka_pada)) {
+            return false;
+        }
+
+        if ($this->pendaftaran_anggota_ditutup_pada && $sekarang->gt($this->pendaftaran_anggota_ditutup_pada)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * UKM dianggap legal bila dokumen SK sudah tersimpan.
+     */
+    public function punyaSk(): bool
+    {
+        return filled($this->sk_path);
+    }
+
+    /**
+     * Batasi query pada UKM yang pendaftaran anggotanya benar-benar terbuka
+     * saat ini, termasuk batas waktu buka/tutup bila diisi.
+     *
+     * @param  Builder<Ukm>  $query
+     * @return Builder<Ukm>
+     */
+    public function scopePendaftaranSedangDibuka(Builder $query): Builder
+    {
+        $sekarang = now();
+
+        return $query
+            ->where('status_pendaftaran_anggota', self::OPREC_DIBUKA)
+            ->whereRaw('(pendaftaran_anggota_dibuka_pada IS NULL OR pendaftaran_anggota_dibuka_pada <= ?)', [$sekarang])
+            ->whereRaw('(pendaftaran_anggota_ditutup_pada IS NULL OR pendaftaran_anggota_ditutup_pada >= ?)', [$sekarang]);
     }
 
     public function logoUrl(): ?string

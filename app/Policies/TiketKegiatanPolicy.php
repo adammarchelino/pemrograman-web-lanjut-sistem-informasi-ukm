@@ -9,9 +9,7 @@ class TiketKegiatanPolicy
 {
     public function view(User $user, TiketKegiatan $tiket): bool
     {
-        return $user->isActive()
-            && $user->role === User::ROLE_MAHASISWA
-            && ! $user->isPengurusUkm()
-            && $tiket->registrasiKegiatan?->user_id === $user->id;
+        return $user->isMahasiswaMurni()
+            && (int) $tiket->registrasiKegiatan?->user_id === (int) $user->id;
     }
 }

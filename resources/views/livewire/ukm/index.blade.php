@@ -89,6 +89,9 @@
                                         @if ($ukm->deskripsi)
                                             <div class="line-clamp-2 text-xs leading-5 text-slate-500 dark:text-zinc-400">{{ Str::limit($ukm->deskripsi, 90) }}</div>
                                         @endif
+                                        <x-ui.badge :tone="$ukm->punyaSk() ? 'positive' : 'warning'" class="mt-1">
+                                            {{ $ukm->punyaSk() ? 'SK terverifikasi' : 'SK belum diunggah' }}
+                                        </x-ui.badge>
                                     </div>
                                 </div>
                             </td>
@@ -115,10 +118,10 @@
 
                             <td class="py-3.5 pe-3 align-middle">
                                 <div class="space-y-1">
-                                    <x-ui.badge :tone="$ukm->status_pendaftaran_anggota === 'dibuka' ? 'positive' : 'negative'">
-                                        Pendaftaran {{ $ukm->status_pendaftaran_anggota === 'dibuka' ? 'Dibuka' : 'Ditutup' }}
+                                    <x-ui.badge :tone="$ukm->isPendaftaranDibuka() ? 'positive' : 'negative'">
+                                        Pendaftaran {{ $ukm->isPendaftaranDibuka() ? 'Dibuka' : 'Ditutup' }}
                                     </x-ui.badge>
-                                    @if ($ukm->status_pendaftaran_anggota === 'dibuka' && $ukm->pendaftaran_anggota_ditutup_pada)
+                                    @if ($ukm->isPendaftaranDibuka() && $ukm->pendaftaran_anggota_ditutup_pada)
                                         <div class="text-[11px] text-slate-500 dark:text-zinc-400">s.d. {{ $ukm->pendaftaran_anggota_ditutup_pada->format('d M Y') }}</div>
                                     @endif
                                 </div>
@@ -213,6 +216,37 @@
                     </div>
                 </div>
 
+                @if (auth()->user()->isKemahasiswaan())
+                    <div class="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-white/10">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-medium text-slate-800 dark:text-zinc-200">Dokumen SK (Surat Keputusan)</p>
+                                <p class="mt-0.5 text-xs leading-5 text-slate-500 dark:text-zinc-400">Wajib diunggah agar UKM dapat berstatus aktif. Format PDF, JPG, atau PNG maksimal 5 MB.</p>
+                            </div>
+                            <x-ui.badge :tone="$storedSkPath ? 'positive' : 'warning'">
+                                {{ $storedSkPath ? 'SK tersimpan' : 'Belum ada SK' }}
+                            </x-ui.badge>
+                        </div>
+
+                        <flux:input type="file" wire:model="skUpload" label="Berkas SK" accept="application/pdf,image/jpeg,image/png" />
+                        <div wire:loading wire:target="skUpload" class="text-xs font-medium text-blue-700 dark:text-blue-300">Mengunggah berkas...</div>
+                        @error('skUpload')
+                            <p class="text-xs font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                        @enderror
+
+                        @if ($storedSkPath && $editingId)
+                            <flux:link :href="route('ukm.sk.show', $editingId)" target="_blank" class="text-xs">
+                                Lihat dokumen SK yang tersimpan
+                            </flux:link>
+                        @endif
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <flux:input wire:model="form.sk_nomor" label="Nomor SK" placeholder="Contoh: 123/UN26/UKM/2026" />
+                            <flux:input wire:model="form.sk_tanggal" type="date" label="Tanggal SK" />
+                        </div>
+                    </div>
+                @endif
+
                 <div class="grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 dark:border-white/10">
                     @if (auth()->user()->isKemahasiswaan())
                         <flux:select wire:model="form.status" label="Status Organisasi">
@@ -288,6 +322,26 @@
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Misi</p>
                             <p class="mt-1 whitespace-pre-line leading-relaxed text-slate-700 dark:text-zinc-300">{{ $selectedUkm->misi }}</p>
                         </div>
+                    @endif
+                </div>
+
+                <div class="space-y-2 rounded-lg border border-slate-200 p-4 dark:border-white/10">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Dokumen SK</p>
+                        <x-ui.badge :tone="$selectedUkm->punyaSk() ? 'positive' : 'warning'">
+                            {{ $selectedUkm->punyaSk() ? 'SK terverifikasi' : 'SK belum diunggah' }}
+                        </x-ui.badge>
+                    </div>
+                    <p class="text-xs leading-5 text-slate-600 dark:text-zinc-300">
+                        Nomor: <span class="font-mono">{{ $selectedUkm->sk_nomor ?: 'Belum diisi' }}</span>
+                    </p>
+                    <p class="text-xs leading-5 text-slate-600 dark:text-zinc-300">
+                        Tanggal: {{ $selectedUkm->sk_tanggal?->format('d M Y') ?? 'Belum diisi' }}
+                    </p>
+                    @if ($selectedUkm->punyaSk())
+                        <flux:link :href="route('ukm.sk.show', $selectedUkm)" target="_blank" class="inline-block text-xs">
+                            Buka dokumen SK
+                        </flux:link>
                     @endif
                 </div>
 
