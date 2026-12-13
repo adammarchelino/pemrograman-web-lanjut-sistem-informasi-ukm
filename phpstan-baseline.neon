@@ -38,17 +38,6 @@ parameters:
 			count: 1
 			path: app/Livewire/Dashboard/Index.php
 
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: app/Livewire/Kegiatan/Index.php
-
-		-
-			message: '#^Method App\\Livewire\\Kegiatan\\Index\:\:render\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Livewire/Kegiatan/Index.php
 
 		-
 			message: '#^Method App\\Livewire\\Mahasiswa\\DaftarTiket\:\:render\(\) has no return type specified\.$#'
