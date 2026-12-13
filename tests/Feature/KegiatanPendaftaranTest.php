@@ -1,6 +1,7 @@
 <?php
 
-use App\Livewire\Kegiatan\Index as KegiatanIndex;
+use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
+use App\Livewire\Mahasiswa\Kegiatan\KatalogKegiatan;
 use App\Models\Kegiatan;
 use App\Models\RegistrasiKegiatan;
 use App\Models\TiketKegiatan;
@@ -30,7 +31,7 @@ test('mahasiswa dapat mendaftar kegiatan yang sedang dibuka', function () {
     $kegiatan = kegiatanUjiTerbuka($ukm);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('daftarKegiatan', $kegiatan->id)
         ->assertHasNoErrors();
 
@@ -49,7 +50,7 @@ test('pendaftaran ganda pada kegiatan yang sama ditolak', function () {
     $kegiatan = kegiatanUjiTerbuka($ukm);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('daftarKegiatan', $kegiatan->id)
         ->call('daftarKegiatan', $kegiatan->id)
         ->assertHasErrors(['pendaftaran' => 'Kamu sudah terdaftar pada kegiatan ini.']);
@@ -68,7 +69,7 @@ test('pendaftaran ditolak ketika kuota kegiatan sudah penuh', function () {
     ]);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('daftarKegiatan', $kegiatan->id)
         ->assertHasErrors(['pendaftaran' => 'Kuota kegiatan sudah penuh.']);
 
@@ -84,7 +85,7 @@ test('pendaftaran ditolak sebelum jadwal pendaftaran dibuka', function () {
     ]);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('daftarKegiatan', $kegiatan->id)
         ->assertHasErrors(['pendaftaran' => 'Pendaftaran belum dibuka.']);
 
@@ -104,11 +105,11 @@ test('mahasiswa hanya melihat kegiatan yang sudah dipublikasikan', function () {
     $publik = kegiatanUjiTerbuka($ukm, ['nama' => 'Seminar Publik']);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
-        ->assertDontSee($draf->nama)
-        ->assertSee($publik->nama)
-        ->assertSet('tampilkanPeserta', false)
-        ->assertSet('tampilkanForm', false);
+    ->test(KatalogKegiatan::class)
+    ->assertDontSee($draf->nama)
+    ->assertSee($publik->nama)
+    ->assertDontSee('Tambah Kegiatan')
+    ->assertDontSee('Lihat Peserta');
 });
 
 test('pengurus UKM lain tidak melihat kegiatan UKM orang lain', function () {
@@ -120,7 +121,7 @@ test('pengurus UKM lain tidak melihat kegiatan UKM orang lain', function () {
     $kegiatanLain = kegiatanUjiTerbuka($ukmLain, ['nama' => 'Kegiatan UKM Lain']);
 
     Livewire::actingAs($pengurus)
-        ->test(KegiatanIndex::class)
+        ->test(ManajemenKegiatan::class)
         ->assertSee($kegiatanSendiri->nama)
         ->assertDontSee($kegiatanLain->nama);
 });
@@ -139,7 +140,7 @@ test('pengurus dapat membuka daftar peserta kegiatan milik UKM-nya', function ()
     ]);
 
     Livewire::actingAs($pengurus)
-        ->test(KegiatanIndex::class)
+        ->test(ManajemenKegiatan::class)
         ->call('lihatPeserta', $kegiatan->id)
         ->assertSet('tampilkanPeserta', true)
         ->assertSee('Daftar Peserta')
@@ -160,7 +161,7 @@ test('mahasiswa dapat membatalkan pendaftarannya sendiri sebelum tiket terbit', 
     ]);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('batalkanRegistrasi', $registrasi->id)
         ->assertHasNoErrors();
 
@@ -180,13 +181,13 @@ test('pembatalan ditolak ketika tiket peserta sudah terbit', function () {
 
     TiketKegiatan::create([
         'registrasi_kegiatan_id' => $registrasi->id,
-        'kode_tiket' => 'TKT-'.strtoupper(bin2hex(random_bytes(16))),
+        'kode_tiket' => 'TKT-' . strtoupper(bin2hex(random_bytes(16))),
         'diterbitkan_pada' => now(),
         'status' => 'aktif',
     ]);
 
     Livewire::actingAs($mahasiswa)
-        ->test(KegiatanIndex::class)
+        ->test(KatalogKegiatan::class)
         ->call('batalkanRegistrasi', $registrasi->id)
         ->assertHasErrors(['pembatalan' => 'Registrasi tidak bisa dibatalkan karena sudah memiliki tiket atau presensi.']);
 
@@ -204,7 +205,7 @@ test('kegiatan yang sudah memiliki riwayat peserta tidak dapat dihapus', functio
     ]);
 
     Livewire::actingAs($pengurus)
-        ->test(KegiatanIndex::class)
+        ->test(ManajemenKegiatan::class)
         ->call('hapusKegiatan', $kegiatan->id)
         ->assertHasErrors(['hapus']);
 
@@ -217,9 +218,43 @@ test('pengurus dapat menghapus kegiatan yang belum memiliki peserta', function (
     $kegiatan = kegiatanUjiTerbuka($ukm);
 
     Livewire::actingAs($pengurus)
-        ->test(KegiatanIndex::class)
+        ->test(ManajemenKegiatan::class)
         ->call('hapusKegiatan', $kegiatan->id)
         ->assertHasNoErrors();
 
     expect(Kegiatan::whereKey($kegiatan->id)->exists())->toBeFalse();
+});
+
+
+test('mahasiswa diarahkan ke katalog kegiatan', function () {
+    $mahasiswa = User::factory()->create([
+        'role' => 'mahasiswa',
+    ]);
+
+    $this->actingAs($mahasiswa)
+        ->get(route('kegiatan.index'))
+        ->assertRedirect(route('kegiatan.mahasiswa'));
+});
+
+test('pengurus diarahkan ke manajemen kegiatan', function () {
+    $ukm = Ukm::factory()->create();
+
+    $pengurus = User::factory()->create([
+        'role' => 'pengurus_ukm',
+        'ukm_id' => $ukm->id,
+    ]);
+
+    $this->actingAs($pengurus)
+        ->get(route('kegiatan.index'))
+        ->assertRedirect(route('kegiatan.pengurus'));
+});
+
+test('mahasiswa tidak boleh mengakses manajemen kegiatan', function () {
+    $mahasiswa = User::factory()->create([
+        'role' => 'mahasiswa',
+    ]);
+
+    $this->actingAs($mahasiswa)
+        ->get(route('kegiatan.pengurus'))
+        ->assertForbidden();
 });

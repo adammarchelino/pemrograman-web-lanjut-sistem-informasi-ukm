@@ -3,7 +3,8 @@
 use App\Http\Controllers\Auth\VerifikasiKodeEmailController;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Dashboard\Index as DashboardIndex;
-use App\Livewire\Kegiatan\Index as KegiatanIndex;
+use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
+use App\Livewire\Mahasiswa\Kegiatan\KatalogKegiatan;
 use App\Livewire\Kemahasiswaan\PengajuanAnggota as KemahasiswaanPengajuanAnggota;
 use App\Livewire\Mahasiswa\DaftarTiket;
 use App\Livewire\Mahasiswa\DetailTiket;
@@ -22,20 +23,26 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Filesystem\FilesystemAdapter;
 
 Route::get('/', function () {
     $ukmAktif = Ukm::query()
         ->where('status', Ukm::STATUS_AKTIF)
-        ->with(['divisi' => fn ($query) => $query->orderBy('nama')])
-        ->withCount(['keanggotaan as anggota_aktif_count' => fn ($query) => $query->where('status', 'aktif')])
+        ->with(['divisi' => fn($query) => $query->orderBy('nama')])
+        ->withCount(['keanggotaan as anggota_aktif_count' => fn($query) => $query->where('status', 'aktif')])
         ->orderBy('nama')
         ->get([
-            'id', 'nama', 'logo', 'deskripsi', 'status_pendaftaran_anggota',
-            'pendaftaran_anggota_dibuka_pada', 'pendaftaran_anggota_ditutup_pada',
+            'id',
+            'nama',
+            'logo',
+            'deskripsi',
+            'status_pendaftaran_anggota',
+            'pendaftaran_anggota_dibuka_pada',
+            'pendaftaran_anggota_ditutup_pada',
         ]);
 
     // Kartu contoh di hero memakai unit yang benar-benar sedang membuka penerimaan.
-    $ukmSorotan = $ukmAktif->first(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
+    $ukmSorotan = $ukmAktif->first(fn(Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
         ?? $ukmAktif->first();
 
     return view('welcome', [
@@ -45,7 +52,7 @@ Route::get('/', function () {
         'totalUkm' => Ukm::query()->count(),
         'totalAktif' => $ukmAktif->count(),
         'anggotaAktif' => Keanggotaan::query()->where('status', 'aktif')->distinct()->count('user_id'),
-        'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
+        'pendaftaranDibuka' => $ukmAktif->filter(fn(Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
     ]);
 })->name('home');
 
@@ -104,8 +111,40 @@ Route::middleware([
         ->name('kemahasiswaan.pengajuan-anggota');
 
     // Manajemen Kegiatan UKM
-    Route::get('/kegiatan', KegiatanIndex::class)
-        ->name('kegiatan.index');
+
+    // Pintu masuk kegiatan berdasarkan hak akses pengguna.
+    Route::get('/kegiatan', function () {
+
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        abort_unless(
+            $user instanceof User && $user->isActive(),
+            403
+        );
+
+        if (
+            $user->isPengurusUkm()
+            && $user->ukm_id !== null
+        ) {
+            return redirect()->route('kegiatan.pengurus');
+        }
+
+        return redirect()->route('kegiatan.mahasiswa');
+    })->name('kegiatan.index');
+
+    // Manajemen kegiatan khusus pengurus UKM.
+    Route::get(
+        '/pengurus/kegiatan',
+        ManajemenKegiatan::class
+    )->name('kegiatan.pengurus');
+
+    // Katalog kegiatan publik dan pendaftaran mahasiswa.
+    Route::get(
+        '/mahasiswa/kegiatan',
+        KatalogKegiatan::class
+    )->name('kegiatan.mahasiswa');
+
 
     // Tiket mahasiswa
     Route::get('/tiket-saya', DaftarTiket::class)
@@ -123,23 +162,29 @@ Route::middleware([
         '/pengurus/kegiatan/{kegiatan}/presensi',
         PresensiKegiatan::class
     )->name('pengurus.kegiatan.presensi');
-
 });
 
 // Dokumen SK disimpan pada disk privat; hanya Kemahasiswaan dan pengurus
 // UKM terkait yang boleh membukanya.
+
 Route::middleware(['auth', 'account.active', 'verified'])
     ->get('ukm/{ukm}/sk', function (Ukm $ukm) {
+
+        /** @var User|null $user */
         $user = Auth::user();
         $bolehAkses = $user instanceof User
-            && ($user->isKemahasiswaan() || (int) $user->ukm_id === (int) $ukm->id);
-
+            && ($user->isKemahasiswaan()
+                || (int) $user->ukm_id === (int) $ukm->id);
         abort_unless($bolehAkses, 403);
-
         $path = $ukm->sk_path;
-        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
-
-        return Storage::disk('local')->response($path);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        abort_if(
+            $path === null || ! $disk->exists($path),
+            404
+        );
+        return $disk->response($path);
     })->name('ukm.sk.show');
 
-require __DIR__.'/settings.php';
+
+require __DIR__ . '/settings.php';
