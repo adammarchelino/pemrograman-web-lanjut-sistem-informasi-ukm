@@ -2,12 +2,13 @@
 
 namespace App\Livewire\Pengurus\Kegiatan;
 
-use App\Actions\Kegiatan\TambahKegiatan;
+use App\Actions\Kegiatan\BatalkanRegistrasi;
 use App\Actions\Kegiatan\EditKegiatan;
 use App\Actions\Kegiatan\HapusKegiatan;
-use App\Actions\Kegiatan\BatalkanRegistrasi;
+use App\Actions\Kegiatan\TambahKegiatan;
 use App\Models\Kegiatan;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -18,8 +19,8 @@ use Livewire\Component;
 #[Title('Manajemen Kegiatan · SIP-UKM')]
 class ManajemenKegiatan extends Component
 {
-    use DetailKegiatan;
     use DaftarPeserta;
+    use DetailKegiatan;
 
     public FormKegiatan $form;
 
@@ -128,7 +129,7 @@ class ManajemenKegiatan extends Component
                 foreach ($e->errors() as $field => $messages) {
                     foreach ($messages as $message) {
                         $this->addError(
-                            'form.' . $field,
+                            'form.'.$field,
                             $message
                         );
                     }
@@ -200,7 +201,7 @@ class ManajemenKegiatan extends Component
     }
 
     // Menampilkan halaman pengurus.
-    public function render()
+    public function render(): View
     {
         $user = $this->penggunaAktif();
 
@@ -208,9 +209,8 @@ class ManajemenKegiatan extends Component
             ->with('ukm')
             ->where('ukm_id', $user->ukm_id)
             ->withCount([
-                'registrasiKegiatan as jumlah_peserta' =>
-                    fn ($query) => $query
-                        ->where('status', 'terdaftar'),
+                'registrasiKegiatan as jumlah_peserta' => fn ($query) => $query
+                    ->where('status', 'terdaftar'),
             ])
             ->orderByDesc('mulai_pada')
             ->get();
@@ -226,12 +226,9 @@ class ManajemenKegiatan extends Component
                 'bolehKelola' => true,
                 'bolehDaftar' => false,
                 'pendaftaranSaya' => [],
-                'kegiatanPeserta' =>
-                    $dataPeserta['kegiatanPeserta'],
-                'daftarPeserta' =>
-                    $dataPeserta['daftarPeserta'],
-                'jumlahTerdaftar' =>
-                    $dataPeserta['jumlahTerdaftar'],
+                'kegiatanPeserta' => $dataPeserta['kegiatanPeserta'],
+                'daftarPeserta' => $dataPeserta['daftarPeserta'],
+                'jumlahTerdaftar' => $dataPeserta['jumlahTerdaftar'],
             ]
         );
     }

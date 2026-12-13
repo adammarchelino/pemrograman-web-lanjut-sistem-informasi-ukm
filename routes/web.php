@@ -3,12 +3,12 @@
 use App\Http\Controllers\Auth\VerifikasiKodeEmailController;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Dashboard\Index as DashboardIndex;
-use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
-use App\Livewire\Mahasiswa\Kegiatan\KatalogKegiatan;
 use App\Livewire\Kemahasiswaan\PengajuanAnggota as KemahasiswaanPengajuanAnggota;
 use App\Livewire\Mahasiswa\DaftarTiket;
 use App\Livewire\Mahasiswa\DetailTiket;
+use App\Livewire\Mahasiswa\Kegiatan\KatalogKegiatan;
 use App\Livewire\Mahasiswa\PendaftaranAnggota as MahasiswaPendaftaranAnggota;
+use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
 use App\Livewire\Pengurus\PendaftaranAnggota as PengurusPendaftaranAnggota;
 use App\Livewire\Pengurus\PresensiIndex;
 use App\Livewire\Pengurus\PresensiKegiatan;
@@ -20,16 +20,16 @@ use App\Livewire\Users\Index as UserIndex;
 use App\Models\Keanggotaan;
 use App\Models\Ukm;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Filesystem\FilesystemAdapter;
 
 Route::get('/', function () {
     $ukmAktif = Ukm::query()
         ->where('status', Ukm::STATUS_AKTIF)
-        ->with(['divisi' => fn($query) => $query->orderBy('nama')])
-        ->withCount(['keanggotaan as anggota_aktif_count' => fn($query) => $query->where('status', 'aktif')])
+        ->with(['divisi' => fn ($query) => $query->orderBy('nama')])
+        ->withCount(['keanggotaan as anggota_aktif_count' => fn ($query) => $query->where('status', 'aktif')])
         ->orderBy('nama')
         ->get([
             'id',
@@ -42,7 +42,7 @@ Route::get('/', function () {
         ]);
 
     // Kartu contoh di hero memakai unit yang benar-benar sedang membuka penerimaan.
-    $ukmSorotan = $ukmAktif->first(fn(Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
+    $ukmSorotan = $ukmAktif->first(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
         ?? $ukmAktif->first();
 
     return view('welcome', [
@@ -52,7 +52,7 @@ Route::get('/', function () {
         'totalUkm' => Ukm::query()->count(),
         'totalAktif' => $ukmAktif->count(),
         'anggotaAktif' => Keanggotaan::query()->where('status', 'aktif')->distinct()->count('user_id'),
-        'pendaftaranDibuka' => $ukmAktif->filter(fn(Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
+        'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
     ]);
 })->name('home');
 
@@ -145,7 +145,6 @@ Route::middleware([
         KatalogKegiatan::class
     )->name('kegiatan.mahasiswa');
 
-
     // Tiket mahasiswa
     Route::get('/tiket-saya', DaftarTiket::class)
         ->name('tiket.index');
@@ -183,8 +182,8 @@ Route::middleware(['auth', 'account.active', 'verified'])
             $path === null || ! $disk->exists($path),
             404
         );
+
         return $disk->response($path);
     })->name('ukm.sk.show');
 
-
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

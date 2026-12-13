@@ -5,6 +5,7 @@ namespace App\Livewire\Mahasiswa\Kegiatan;
 use App\Models\Kegiatan;
 use App\Models\RegistrasiKegiatan;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -62,7 +63,7 @@ class KatalogKegiatan extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         $user = $this->penggunaAktif();
 
@@ -71,9 +72,8 @@ class KatalogKegiatan extends Component
             ->with('ukm')
             ->where('status', 'dipublikasikan')
             ->withCount([
-                'registrasiKegiatan as jumlah_peserta' =>
-                    fn ($query) => $query
-                        ->where('status', 'terdaftar'),
+                'registrasiKegiatan as jumlah_peserta' => fn ($query) => $query
+                    ->where('status', 'terdaftar'),
             ])
             ->orderByDesc('mulai_pada')
             ->get();

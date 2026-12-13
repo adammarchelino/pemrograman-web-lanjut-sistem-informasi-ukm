@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Mahasiswa\Kegiatan;
 
-use App\Actions\Kegiatan\DaftarKegiatan;
 use App\Actions\Kegiatan\BatalkanRegistrasi;
+use App\Actions\Kegiatan\DaftarKegiatan;
 
 trait PendaftaranKegiatan
 {

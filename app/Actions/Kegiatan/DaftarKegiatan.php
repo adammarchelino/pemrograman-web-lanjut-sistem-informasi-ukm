@@ -29,8 +29,7 @@ class DaftarKegiatan
             // Kegiatan harus sudah dipublikasikan.
             if ($kegiatan->status !== 'dipublikasikan') {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Kegiatan belum dipublikasikan.',
+                    'pendaftaran' => 'Kegiatan belum dipublikasikan.',
                 ]);
             }
 
@@ -40,8 +39,7 @@ class DaftarKegiatan
                 || $kegiatan->pendaftaran_ditutup_pada === null
             ) {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Jadwal pendaftaran belum tersedia.',
+                    'pendaftaran' => 'Jadwal pendaftaran belum tersedia.',
                 ]);
             }
 
@@ -54,8 +52,7 @@ class DaftarKegiatan
                 )
             ) {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Pendaftaran belum dibuka.',
+                    'pendaftaran' => 'Pendaftaran belum dibuka.',
                 ]);
             }
 
@@ -67,8 +64,7 @@ class DaftarKegiatan
                 || $sekarang->gte($kegiatan->mulai_pada)
             ) {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Pendaftaran sudah ditutup.',
+                    'pendaftaran' => 'Pendaftaran sudah ditutup.',
                 ]);
             }
 
@@ -81,8 +77,7 @@ class DaftarKegiatan
 
             if ($sudahTerdaftar) {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Kamu sudah terdaftar pada kegiatan ini.',
+                    'pendaftaran' => 'Kamu sudah terdaftar pada kegiatan ini.',
                 ]);
             }
 
@@ -95,8 +90,7 @@ class DaftarKegiatan
             // Pastikan kuota masih tersedia.
             if ($jumlahPeserta >= $kegiatan->kapasitas) {
                 throw ValidationException::withMessages([
-                    'pendaftaran' =>
-                        'Kuota kegiatan sudah penuh.',
+                    'pendaftaran' => 'Kuota kegiatan sudah penuh.',
                 ]);
             }
 

@@ -9,6 +9,9 @@ use Illuminate\Validation\ValidationException;
 
 class EditKegiatan
 {
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(
         int $id,
         User $user,
@@ -43,8 +46,7 @@ class EditKegiatan
             // Kapasitas tidak boleh kurang dari peserta aktif.
             if ((int) $data['kapasitas'] < $jumlahPeserta) {
                 throw ValidationException::withMessages([
-                    'kapasitas' =>
-                        "Kapasitas tidak boleh kurang dari {$jumlahPeserta} peserta yang sudah terdaftar.",
+                    'kapasitas' => "Kapasitas tidak boleh kurang dari {$jumlahPeserta} peserta yang sudah terdaftar.",
                 ]);
             }
 

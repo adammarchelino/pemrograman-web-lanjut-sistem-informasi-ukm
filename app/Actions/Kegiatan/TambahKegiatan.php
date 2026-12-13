@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class TambahKegiatan
 {
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(User $user, array $data): Kegiatan
     {
         // Memastikan pengguna memiliki hak akses.

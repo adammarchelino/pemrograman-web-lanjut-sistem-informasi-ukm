@@ -39,6 +39,9 @@ trait DaftarPeserta
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function ambilDataPeserta(User $user): array
     {
         $kegiatanPeserta = null;

@@ -1,7 +1,7 @@
 <?php
 
-use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
 use App\Livewire\Mahasiswa\Kegiatan\KatalogKegiatan;
+use App\Livewire\Pengurus\Kegiatan\ManajemenKegiatan;
 use App\Models\Kegiatan;
 use App\Models\RegistrasiKegiatan;
 use App\Models\TiketKegiatan;
@@ -105,11 +105,11 @@ test('mahasiswa hanya melihat kegiatan yang sudah dipublikasikan', function () {
     $publik = kegiatanUjiTerbuka($ukm, ['nama' => 'Seminar Publik']);
 
     Livewire::actingAs($mahasiswa)
-    ->test(KatalogKegiatan::class)
-    ->assertDontSee($draf->nama)
-    ->assertSee($publik->nama)
-    ->assertDontSee('Tambah Kegiatan')
-    ->assertDontSee('Lihat Peserta');
+        ->test(KatalogKegiatan::class)
+        ->assertDontSee($draf->nama)
+        ->assertSee($publik->nama)
+        ->assertDontSee('Tambah Kegiatan')
+        ->assertDontSee('Lihat Peserta');
 });
 
 test('pengurus UKM lain tidak melihat kegiatan UKM orang lain', function () {
@@ -181,7 +181,7 @@ test('pembatalan ditolak ketika tiket peserta sudah terbit', function () {
 
     TiketKegiatan::create([
         'registrasi_kegiatan_id' => $registrasi->id,
-        'kode_tiket' => 'TKT-' . strtoupper(bin2hex(random_bytes(16))),
+        'kode_tiket' => 'TKT-'.strtoupper(bin2hex(random_bytes(16))),
         'diterbitkan_pada' => now(),
         'status' => 'aktif',
     ]);
@@ -224,7 +224,6 @@ test('pengurus dapat menghapus kegiatan yang belum memiliki peserta', function (
 
     expect(Kegiatan::whereKey($kegiatan->id)->exists())->toBeFalse();
 });
-
 
 test('mahasiswa diarahkan ke katalog kegiatan', function () {
     $mahasiswa = User::factory()->create([
