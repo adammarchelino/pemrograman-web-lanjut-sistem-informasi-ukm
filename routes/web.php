@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\VerifikasiKodeEmailController;
 use App\Livewire\Account\ChangePassword;
 use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Livewire\Integrasi\Ukm as IntegrasiUkm;
 use App\Livewire\Kemahasiswaan\PengajuanAnggota as KemahasiswaanPengajuanAnggota;
 use App\Livewire\Mahasiswa\DaftarTiket;
 use App\Livewire\Mahasiswa\DetailTiket;
@@ -105,6 +106,11 @@ Route::middleware([
     // Pengelolaan pengguna
     Route::get('users', UserIndex::class)
         ->name('users.index');
+
+    // Bukti integrasi: data UKM dibaca dan diubah melalui REST API.
+    Route::get('integrasi/ukm', IntegrasiUkm::class)
+        ->middleware('can:viewAny,App\Models\Ukm')
+        ->name('integrasi.ukm');
 
     // Pemantauan pengajuan anggota lintas UKM (Kemahasiswaan, hanya-baca)
     Route::get('kemahasiswaan/pengajuan-anggota', KemahasiswaanPengajuanAnggota::class)
