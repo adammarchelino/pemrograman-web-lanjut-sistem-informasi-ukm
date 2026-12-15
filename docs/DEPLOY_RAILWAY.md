@@ -89,7 +89,9 @@ Nilai `${{MySQL.XXX}}` adalah referensi variabel Railway. Nilainya diisi otomati
 
 Service MySQL di Railway hanya menyediakan `MYSQL_URL`, `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, dan `MYSQLDATABASE`. Tidak ada variabel `DATABASE_URL`. Kalau `DB_URL` memakai nama yang salah, Laravel kembali ke nilai bawaan `127.0.0.1` dan `laravel`.
 
-Isi `DB_URL` **dan** lima variabel `DB_*` di atas. Kalau `DB_URL` kosong atau salah, lima variabel itu yang dipakai.
+Aplikasi juga membaca nama variabel MariaDB sendiri. `config/database.php` mencari `DB_URL`, lalu `MYSQL_URL`, lalu `MARIADB_PRIVATE_URL`. Untuk host, port, nama database, user, dan password, ia mencoba `DB_*`, lalu `MYSQL*`, lalu `MARIADB_*`. Jadi cukup salah satu nama ada di service aplikasi, dan `DB_CONNECTION` pun tidak wajib diisi.
+
+Tetap isi `DB_*` kalau kamu mau nilai yang pasti. Jangan isi nama variabel yang tidak ada di service database, misalnya `MySQL.DATABASE_URL`, karena hasilnya kosong.
 
 ### Gejala env database salah
 
