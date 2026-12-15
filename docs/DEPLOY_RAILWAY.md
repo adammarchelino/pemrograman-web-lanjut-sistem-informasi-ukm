@@ -14,6 +14,12 @@ Railway mendeteksi Laravel otomatis lewat Railpack. Yang dikerjakan otomatis saa
 
 Tidak perlu Dockerfile.
 
+## Versi PHP
+
+Railpack membaca versi PHP dari `composer.json` (`require.php`). Nilainya sekarang `^8.4`, jadi build memakai PHP 8.4 terbaru di frankenphp. Ini wajib karena `composer.lock` berisi paket yang butuh PHP 8.4.1 atau lebih baru (symfony 8.2, phpunit 13). `composer.json` juga menyebut `ext-pdo_mysql` supaya driver MySQL pasti terpasang di image.
+
+Kalau `composer.json` diubah, jalankan `composer update --lock` agar `content-hash` di `composer.lock` ikut berubah, lalu commit keduanya.
+
 ## Batasan plan Free
 
 - Layanan tidur saat tidak dipakai. Buka pertama lambat.
