@@ -46,11 +46,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $email = env('KEMAHASISWAAN_EMAIL');
 
-        if (blank($email) || ! Schema::hasTable('users')) {
+        if (blank($email)) {
             return;
         }
 
+        // Jangan menyentuh database saat build (config:cache) atau saat DB
+        // belum siap; semua akses DB dibungkus try/catch.
         try {
+            if (! Schema::hasTable('users')) {
+                return;
+            }
+
             User::query()
                 ->where('email', $email)
                 ->update([
