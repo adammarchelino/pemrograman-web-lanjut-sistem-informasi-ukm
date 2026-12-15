@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -33,6 +34,32 @@ class AppServiceProvider extends ServiceProvider
             return $user->isPengurusUkm()
                 && (int) $user->ukm_id === (int) $kegiatan->ukm_id;
         });
+
+        $this->promosikanKemahasiswaanDariEnv();
+    }
+
+    /**
+     * Promosikan akun dengan email pada env KEMAHASISWAAN_EMAIL menjadi
+     * Kemahasiswaan secara otomatis. Memudahkan setup produksi tanpa SSH.
+     */
+    protected function promosikanKemahasiswaanDariEnv(): void
+    {
+        $email = env('KEMAHASISWAAN_EMAIL');
+
+        if (blank($email) || ! Schema::hasTable('users')) {
+            return;
+        }
+
+        try {
+            User::query()
+                ->where('email', $email)
+                ->update([
+                    'role' => User::ROLE_KEMAHASISWAAN,
+                    'akun_aktif' => true,
+                ]);
+        } catch (\Throwable $e) {
+            // Abaikan jika database belum siap; akan dicoba lagi saat boot berikutnya.
+        }
     }
 
     /**

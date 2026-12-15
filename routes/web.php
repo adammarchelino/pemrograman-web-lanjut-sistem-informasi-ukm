@@ -107,7 +107,7 @@ Route::middleware([
     Route::get('users', UserIndex::class)
         ->name('users.index');
 
-    // Bukti integrasi: data UKM dibaca dan diubah melalui REST API.
+    // Bukti integrasi: data UKM dibaca melalui REST API Express.
     Route::get('integrasi/ukm', IntegrasiUkm::class)
         ->middleware('can:viewAny,App\Models\Ukm')
         ->name('integrasi.ukm');

@@ -24,12 +24,19 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
+        $email = strtolower(trim($input['email']));
+
+        // Akun Kemahasiswaan pertama bisa ditentukan lewat env, tanpa SSH.
+        $role = ($email !== '' && $email === strtolower(trim((string) env('KEMAHASISWAAN_EMAIL'))))
+            ? User::ROLE_KEMAHASISWAAN
+            : User::ROLE_MAHASISWA;
+
         return User::create([
             'name' => trim($input['name']),
-            'email' => strtolower(trim($input['email'])),
+            'email' => $email,
             'nim' => trim($input['nim']),
             'password' => $input['password'],
-            'role' => User::ROLE_MAHASISWA,
+            'role' => $role,
             'akun_aktif' => true,
         ]);
     }

@@ -3,7 +3,9 @@
 namespace App\Livewire\Integrasi;
 
 use App\Models\Ukm as ModelUkm;
+use App\Services\Api\ApiClient;
 use App\Services\Api\ApiException;
+use App\Services\Api\AuthApiService;
 use App\Services\Api\UkmApiService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -36,11 +38,27 @@ class Ukm extends Component
     public array $form = [
         'nama' => '',
         'deskripsi' => '',
+        'visi' => '',
+        'misi' => '',
         'email_kontak' => '',
         'nomor_kontak' => '',
         'status' => 'nonaktif',
         'status_pendaftaran_anggota' => 'ditutup',
     ];
+
+    /** @var array<string, mixed>|null */
+    public ?array $detail = null;
+
+    /** @var array<int, array<string, mixed>> */
+    public array $divisi = [];
+
+    /** @var array<int, array<string, mixed>> */
+    public array $kegiatan = [];
+
+    /** awal | memuat | ditolak | lolos | gagal */
+    public string $statusUji = 'awal';
+
+    public string $pesanUji = '';
 
     public function mount(): void
     {
@@ -52,9 +70,10 @@ class Ukm extends Component
     {
         $this->status = 'memuat';
         $this->pesan = '';
+        $this->tutupDetail();
 
         try {
-            $this->daftar = app(UkmApiService::class)->daftar();
+            $this->daftar = $this->api()->daftar();
             $this->status = $this->daftar === [] ? 'kosong' : 'berhasil';
         } catch (ApiException $e) {
             $this->daftar = [];
@@ -63,11 +82,39 @@ class Ukm extends Component
         }
     }
 
+    public function lihatDetail(int $id): void
+    {
+        $this->pesan = '';
+        $this->idTerpilih = $id;
+        $this->detail = null;
+        $this->divisi = [];
+        $this->kegiatan = [];
+        $api = $this->api();
+
+        try {
+            $this->detail = $api->detail($id);
+            $this->divisi = $api->divisi($id);
+            $this->kegiatan = $api->kegiatan($id);
+        } catch (ApiException $e) {
+            $this->idTerpilih = null;
+            $this->pesan = $e->pesanUntukPengguna();
+        }
+    }
+
+    public function tutupDetail(): void
+    {
+        $this->idTerpilih = null;
+        $this->detail = null;
+        $this->divisi = [];
+        $this->kegiatan = [];
+    }
+
     public function bukaForm(?int $id = null): void
     {
         $this->resetValidation();
-        $this->pesanSukses = '';
         $this->pesan = '';
+        $this->pesanSukses = '';
+        $this->tutupDetail();
         $this->idTerpilih = $id;
         $this->formTerbuka = true;
 
@@ -84,7 +131,9 @@ class Ukm extends Component
 
             $this->form = [
                 'nama' => (string) $baris['nama'],
-                'deskripsi' => (string) $baris['deskripsi'],
+                'deskripsi' => (string) ($baris['deskripsi'] ?? ''),
+                'visi' => (string) ($baris['visi'] ?? ''),
+                'misi' => (string) ($baris['misi'] ?? ''),
                 'email_kontak' => (string) ($baris['email_kontak'] ?? ''),
                 'nomor_kontak' => (string) ($baris['nomor_kontak'] ?? ''),
                 'status' => (string) $baris['status'],
@@ -115,6 +164,8 @@ class Ukm extends Component
         $data = $this->validate([
             'form.nama' => ['required', 'string', 'max:150'],
             'form.deskripsi' => ['required', 'string'],
+            'form.visi' => ['nullable', 'string'],
+            'form.misi' => ['nullable', 'string'],
             'form.email_kontak' => ['nullable', 'email', 'max:255'],
             'form.nomor_kontak' => ['nullable', 'string', 'max:30'],
             'form.status' => ['required', 'in:aktif,nonaktif'],
@@ -125,7 +176,7 @@ class Ukm extends Component
             $data[$kunci] = is_string($nilai) ? trim($nilai) : $nilai;
         }
 
-        $api = app(UkmApiService::class);
+        $api = $this->api();
         $id = $this->idTerpilih;
 
         try {
@@ -147,6 +198,47 @@ class Ukm extends Component
         $this->muat();
     }
 
+    public function hapus(int $id): void
+    {
+        $this->pesan = '';
+        $this->pesanSukses = '';
+
+        try {
+            $this->api()->hapus($id);
+            $this->pesanSukses = 'Data UKM dihapus lewat REST API (DELETE /api/ukm/'.$id.').';
+        } catch (ApiException $e) {
+            $this->pesan = $e->pesanUntukPengguna();
+
+            return;
+        }
+
+        if ($this->idTerpilih === $id) {
+            $this->tutupDetail();
+        }
+        $this->muat();
+    }
+
+    /**
+     * Bukti otorisasi: endpoint berpelindung harus menolak token palsu.
+     */
+    public function ujiTokenPalsu(): void
+    {
+        $this->statusUji = 'memuat';
+        $this->pesanUji = '';
+
+        try {
+            ApiClient::fromConfig()
+                ->withToken('token-palsu-uji-interoperabilitas')
+                ->get('/api/auth/me');
+
+            $this->statusUji = 'lolos';
+            $this->pesanUji = 'API menerima token palsu. Ini tidak diharapkan.';
+        } catch (ApiException $e) {
+            $this->statusUji = $e->status === 401 ? 'ditolak' : 'gagal';
+            $this->pesanUji = 'HTTP '.($e->status ?: 'koneksi gagal').' — '.$e->getMessage();
+        }
+    }
+
     public function render(): View
     {
         return view('livewire.integrasi.ukm');
@@ -158,10 +250,17 @@ class Ukm extends Component
         return [
             'nama' => '',
             'deskripsi' => '',
+            'visi' => '',
+            'misi' => '',
             'email_kontak' => '',
             'nomor_kontak' => '',
             'status' => 'nonaktif',
             'status_pendaftaran_anggota' => 'ditutup',
         ];
+    }
+
+    private function api(): UkmApiService
+    {
+        return new UkmApiService(new AuthApiService(ApiClient::fromConfig()));
     }
 }

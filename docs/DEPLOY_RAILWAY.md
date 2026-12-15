@@ -108,23 +108,20 @@ Jangan pakai `APP_KEY` dari `.env` lokal. Buat kunci baru untuk produksi.
 
 ## Akun Kemahasiswaan pertama
 
-Jangan jalankan `php artisan db:seed` di produksi. Seeder membuat akun demo dengan kata sandi `password`.
+Seeder akun demo (password `password`) tidak dijalankan di produksi. Yang diisi otomatis hanya daftar UKM referensi, lewat migrasi saat deploy.
 
 Langkah aman:
 
 1. Daftar akun dengan email asli lewat halaman daftar, lalu verifikasi kodenya.
-2. Buka terminal lokal, lalu jalankan:
-   ```bash
-   railway link
-   railway ssh
+2. Buka service aplikasi di Railway, lalu **Variables**. Tambahkan:
    ```
-3. Di dalam container, jalankan:
-   ```bash
-   php artisan tinker --execute="\App\Models\User::where('email', 'emailkamu@gmail.com')->update(['role' => 'kemahasiswaan', 'akun_aktif' => true]);"
+   KEMAHASISWAAN_EMAIL=emailkamu@gmail.com
    ```
+3. Klik **Redeploy**. Saat aplikasi boot, akun dengan email itu otomatis menjadi `kemahasiswaan` dan aktif.
 4. Masuk dengan akun itu. Menu **Kelola User & Role** sudah terbuka.
+5. (Opsional) Hapus variabel `KEMAHASISWAAN_EMAIL` setelah selesai agar tidak dipakai lagi.
 
-`railway ssh` butuh Railway CLI dan SSH key yang terdaftar. CLI akan menawarkan pendaftaran key saat pertama dipakai.
+Jangan jalankan `php artisan db:seed` di produksi; seeder membuat akun demo dengan kata sandi `password`.
 
 ## Pemeriksaan setelah deploy
 

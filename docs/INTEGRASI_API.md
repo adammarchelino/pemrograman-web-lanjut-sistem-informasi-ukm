@@ -1,111 +1,150 @@
-# Kontrak REST API SIP-UKM
+# Kontrak REST API SIP-UKM (Express)
 
-Dokumen kerja antara klien web (Laravel) dan backend (Node.js/Express).
-Dipakai oleh: Wildan (backend), Adam (klien web), Rizky (klien mobile).
+Dokumen kerja antara klien web (Laravel) dan klien mobile (Flutter) terhadap
+backend Express. Sumber kebenaran: `openapi_sip_ukm.yaml` dan
+`express_js/docs/ENDPOINTS.md`.
 
-Status: **usulan awal**. Perubahan harus disetujui pemilik endpoint.
+Status: **sesuai kode Express yang ada di repo**.
 
 ## 1. Aturan umum
 
 - Format data: JSON (`Content-Type: application/json`).
 - Alamat dasar (development): `http://127.0.0.1:3000`.
-- Semua endpoint kecuali `/api/login` wajib memakai header
-  `Authorization: Bearer <token>`.
-- Respons sukses selalu memakai bentuk:
+- Path lengkap memakai awalan `/api`, jadi klien memanggil
+  `http://127.0.0.1:3000/api/ukm`.
+- Emulator Android memakai `http://10.0.2.2:3000/api`.
+- Respons sukses:
 
 ```json
-{
-  "status": "success",
-  "data": { }
-}
+{ "success": true, "message": "Daftar UKM berhasil diambil.", "data": [] }
 ```
 
-- Respons daftar boleh memakai `"data": [ ... ]` atau bentuk paginator
-  Laravel `"data": { "data": [ ... ], "current_page": 1 }`. Klien web
-  menerima keduanya.
-- Respons gagal memakai bentuk:
+- Respons gagal:
 
 ```json
-{
-  "status": "error",
-  "message": "Data tidak valid",
-  "errors": { "nama": ["Nama wajib diisi"] }
-}
+{ "success": false, "message": "UKM tidak ditemukan." }
 ```
 
-- Kode status yang dipakai: `200`, `201`, `400`, `401`, `403`, `404`,
+- `data` berisi array langsung untuk daftar, dan objek langsung untuk detail.
+  Tidak ada pembungkus paginator.
+- Kode status yang dipakai: `200`, `201`, `400`, `401`, `403`, `404`, `409`,
   `422`, `500`.
+- Ada rate limit 300 permintaan per 15 menit untuk seluruh `/api`.
 
 ## 2. Autentikasi
 
-### POST /api/login
+### POST /api/auth/login
 
 Request:
 
 ```json
-{ "email": "web@sip-ukm.test", "password": "rahasia" }
+{ "email": "pengurus@contoh.test", "password": "rahasia" }
 ```
 
 Response `200`:
 
 ```json
 {
-  "status": "success",
+  "success": true,
+  "message": "Login berhasil.",
   "data": {
     "token": "<jwt>",
     "token_type": "Bearer",
-    "expires_in": 3600,
-    "user": { "id": 9, "name": "Klien Web", "role": "kemahasiswaan" }
+    "expires_in": "8h",
+    "user": { "id": 5, "name": "Nama", "role": "mahasiswa" }
   }
 }
 ```
 
-Catatan: klien web memakai akun layanan (role `kemahasiswaan`), bukan akun
-pribadi, karena password Laravel disimpan sebagai hash.
+- `401` bila email atau password salah.
+- `403` bila akun dinonaktifkan.
+- Password diperiksa dengan `bcrypt.compare`, jadi klien web memakai akun
+  layanan (role sesuai kebutuhan), bukan akun pribadi yang hash-nya tidak
+  diketahui.
+
+### Endpoint berpelindung
+
+Kirim header `Authorization: Bearer <token>`.
+`401` bila token hilang, salah, atau kedaluwarsa.
+
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
 
 ## 3. Data UKM
 
-Model data (kolom database `ukm`):
-
-| Kolom | Tipe | Aturan |
-| --- | --- | --- |
-| `id` | integer | dibaca saja |
-| `nama` | string(150) | wajib, unik |
-| `deskripsi` | text | wajib |
-| `email_kontak` | string | opsional |
-| `nomor_kontak` | string(30) | opsional |
-| `status` | enum | `aktif` atau `nonaktif` |
-| `status_pendaftaran_anggota` | enum | `dibuka` atau `ditutup` |
-
 ### GET /api/ukm
 
-Query opsional: `?search=&status=&status_pendaftaran_anggota=`.
-Akses: `kemahasiswaan`, `pengurus_ukm`, `mahasiswa` (hanya baca).
+Publik (tanpa token). Hanya UKM dengan `status = 'aktif'`, urut nama.
+Response `data` berisi array objek UKM.
 
 ### GET /api/ukm/{id}
 
-Akses: semua role yang login. `404` bila tidak ada.
+Publik. `404` bila tidak ada atau tidak aktif.
 
-### POST /api/ukm
+### GET /api/ukm/{id}/divisi
 
-Akses: `kemahasiswaan`. Response `201` berisi data baru.
+Daftar divisi: `{ "id", "ukm_id", "nama" }`. `404` bila UKM tidak ada.
 
-### PUT /api/ukm/{id}
+### GET /api/ukm/{id}/kegiatan
 
-Akses: `kemahasiswaan`. Response `200` berisi data terbaru.
+Kegiatan UKM yang berstatus `dipublikasikan`.
 
-Tidak ada `DELETE /api/ukm/{id}` karena aplikasi web juga tidak menyediakan
-hapus UKM (hanya aktif/nonaktif).
+### Model data UKM
 
-## 4. Rencana endpoint lanjutan
+| Kolom | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | integer | dibaca saja |
+| `nama` | string | nama UKM |
+| `logo` | string/null | |
+| `sk_nomor` | string/null | |
+| `sk_tanggal` | date/null | |
+| `deskripsi` | text/null | |
+| `visi` | text/null | |
+| `misi` | text/null | |
+| `email_kontak` | string/null | |
+| `nomor_kontak` | string/null | |
+| `status` | string | `aktif` atau `nonaktif` |
+| `status_pendaftaran_anggota` | string | `dibuka` atau `ditutup` |
+| `pendaftaran_anggota_dibuka_pada` | datetime/null | |
+| `pendaftaran_anggota_ditutup_pada` | datetime/null | |
+| `created_at`, `updated_at` | datetime | hanya pada daftar |
 
-Endpoint ini milik anggota lain. Klien web hanya memakainya bila disetujui.
+**Endpoint tulis (role `kemahasiswaan`):**
 
-| Method | Endpoint | Fungsi | Pemilik data |
+- `POST /api/ukm` → `201`, data UKM baru.
+- `PUT /api/ukm/{id}` → `200`, data terbaru. Field yang tidak dikirim memakai nilai lama.
+- `DELETE /api/ukm/{id}` → `200`. `409` bila UKM masih punya kegiatan, pendaftaran, keanggotaan, atau divisi.
+
+Validasi: `nama` wajib (maks 150), `deskripsi` wajib, `email_kontak` harus email,
+`nomor_kontak` maks 30, `status` ∈ {aktif, nonaktif}, `status_pendaftaran_anggota`
+∈ {dibuka, ditutup}. Pelanggaran → `422`.
+
+Jalur bukti dua arah:
+- Web → mobile: UKM ditambah/diubah/dihapus lewat halaman web `/integrasi/ukm`
+  (memakai API), lalu tampil di aplikasi mobile.
+- Mobile → web: mahasiswa mengajukan keanggotaan atau mendaftar kegiatan lewat
+  mobile (API), lalu data tampil di halaman web.
+
+## 4. Endpoint lain
+
+| Method | Endpoint | Akses | Fungsi |
 | --- | --- | --- | --- |
-| GET | `/api/acara` | Daftar acara UKM | Tri |
-| POST | `/api/acara/{id}/registrasi` | Pendaftaran peserta dari mobile | Tri |
-| POST | `/api/presensi/verify` | Validasi tiket dan catat kehadiran | Hasbi |
+| GET | `/api/health` | publik | cek API dan database |
+| GET | `/api/kegiatan` | publik | daftar kegiatan; filter `ukm_id`, `search` |
+| GET | `/api/kegiatan/{id}` | publik | detail kegiatan |
+| POST | `/api/pendaftaran-anggota` | mahasiswa | ajukan keanggotaan; `ukm_id`, `jawaban_formulir` |
+| GET | `/api/pendaftaran-anggota/saya` | mahasiswa | riwayat pengajuan |
+| GET | `/api/pendaftaran-anggota/{id}` | mahasiswa | detail pengajuan |
+| POST | `/api/registrasi-kegiatan` | mahasiswa | daftar kegiatan; `kegiatan_id` |
+| GET | `/api/registrasi-kegiatan/saya` | mahasiswa | riwayat registrasi |
+| GET | `/api/tiket` | mahasiswa | tiket milik sendiri |
+| GET | `/api/tiket/{kode}` | mahasiswa | detail tiket |
+| GET | `/api/profil` | token | profil sendiri |
+| PUT | `/api/profil` | token | ubah nama profil |
+
+Jalur bukti dari mobile ke web: `POST /api/pendaftaran-anggota` menulis ke
+database yang sama, lalu data pengajuan tampil di halaman web
+`/kemahasiswaan/pengajuan-anggota`.
 
 ## 5. Pemetaan ke kode klien web
 
@@ -113,6 +152,14 @@ Endpoint ini milik anggota lain. Klien web hanya memakainya bila disetujui.
 | --- | --- |
 | `config/services.php` → `sip_ukm_api` | alamat, timeout, kredensial, umur token |
 | `app/Services/Api/ApiClient.php` | HTTP, token, ubah galat jadi `ApiException` |
-| `app/Services/Api/AuthApiService.php` | login ke `/api/login`, simpan token di cache |
-| `app/Services/Api/UkmApiService.php` | baca dan tulis data UKM lewat API |
+| `app/Services/Api/AuthApiService.php` | login ke `/api/auth/login`, simpan token di cache |
+| `app/Services/Api/UkmApiService.php` | baca dan tulis UKM, divisi, dan kegiatan lewat API |
 | `app/Livewire/Integrasi/Ukm.php` | halaman `/integrasi/ukm` |
+
+## 6. Isi `.env` klien web
+
+```env
+SIP_UKM_API_URL=http://127.0.0.1:3000
+SIP_UKM_API_EMAIL=akun-layanan@contoh.test
+SIP_UKM_API_PASSWORD=rahasia
+```

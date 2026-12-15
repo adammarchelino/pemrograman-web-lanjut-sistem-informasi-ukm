@@ -56,7 +56,7 @@ class AuthApiService
             );
         }
 
-        $payload = $this->client->post('/api/login', [
+        $payload = $this->client->post('/api/auth/login', [
             'email' => $email,
             'password' => $password,
         ]);
