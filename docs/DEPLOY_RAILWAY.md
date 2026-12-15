@@ -57,7 +57,7 @@ Pasang volume pada service aplikasi dengan mount path `/app/storage/app`. Disk `
 4. Buka service aplikasi, lalu **Variables**. Tambahkan variabel di bawah.
 5. Buka **Settings > Networking**, klik **Generate Domain**. Salin URL-nya.
 6. Buka **Variables** lagi, isi `APP_URL` dengan URL itu.
-7. Klik kanan service aplikasi, pilih **Volume**, mount path `/app/storage/app`, ukuran 0.5 GB.
+7. Pasang volume: klik ruang kosong di kanvas, atau tekan `Ctrl+K`, ketik `volume`, pilih **Create Volume**. Pilih service aplikasi, lalu isi mount path `/app/storage/app`. Volume tidak ada di tab Settings service.
 8. Klik **Deploy**.
 
 ## Variabel lingkungan
@@ -70,7 +70,12 @@ Pasang volume pada service aplikasi dengan mount path `/app/storage/app`. Disk `
 | `APP_KEY` | hasil `php artisan key:generate --show` |
 | `APP_URL` | `https://domain.up.railway.app` |
 | `DB_CONNECTION` | `mysql` |
-| `DB_URL` | `${{MySQL.DATABASE_URL}}` |
+| `DB_URL` | `${{MySQL.MYSQL_URL}}` |
+| `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+| `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+| `DB_DATABASE` | `${{MySQL.MYSQLDATABASE}}` |
+| `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
+| `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
 | `SESSION_DRIVER` | `database` |
 | `CACHE_STORE` | `database` |
 | `QUEUE_CONNECTION` | `database` |
@@ -80,7 +85,22 @@ Pasang volume pada service aplikasi dengan mount path `/app/storage/app`. Disk `
 | `MAIL_FROM_ADDRESS` | `onboarding@resend.dev` atau alamat domain sendiri |
 | `MAIL_FROM_NAME` | `"SIP UKM"` |
 
-`${{MySQL.DATABASE_URL}}` adalah referensi variabel Railway. Nilainya diisi otomatis dari service MySQL. Ganti `MySQL` dengan nama service database kamu.
+Nilai `${{MySQL.XXX}}` adalah referensi variabel Railway. Nilainya diisi otomatis dari service MySQL. Ganti `MySQL` dengan nama service database kamu.
+
+Service MySQL di Railway hanya menyediakan `MYSQL_URL`, `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, dan `MYSQLDATABASE`. Tidak ada variabel `DATABASE_URL`. Kalau `DB_URL` memakai nama yang salah, Laravel kembali ke nilai bawaan `127.0.0.1` dan `laravel`.
+
+Isi `DB_URL` **dan** lima variabel `DB_*` di atas. Kalau `DB_URL` kosong atau salah, lima variabel itu yang dipakai.
+
+### Gejala env database salah
+
+Log berulang berisi:
+
+```
+SQLSTATE[HY000] [2002] Connection refused (Connection: mysql, Host: 127.0.0.1, Port: 3306, Database: laravel)
+Running migrations and seeding database ...
+```
+
+Artinya container tidak tahu alamat database. Alamat `127.0.0.1` dan nama `laravel` adalah nilai bawaan `config/database.php`, bukan alamat MySQL Railway. Perbaiki variabel `DB_*`, lalu klik **Redeploy**. MySQL Railway tetap hidup di host privat, jadi tidak bisa dihubungi lewat `127.0.0.1`.
 
 Jangan pakai `APP_KEY` dari `.env` lokal. Buat kunci baru untuk produksi.
 
