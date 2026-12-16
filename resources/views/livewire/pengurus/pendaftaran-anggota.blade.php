@@ -94,7 +94,7 @@
                                 </td>
 
                                 <td class="py-3.5 pe-3 align-top">
-                                    <p class="whitespace-pre-line text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->jawaban_formulir['alasan'] ?? '—' }}</p>
+                                    <p class="whitespace-pre-line text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->jawaban_formulir['alasan'] ?? '-' }}</p>
                                 </td>
 
                                 <td class="py-3.5 pe-3 align-top text-xs tabular-nums text-slate-500 dark:text-zinc-400">
@@ -114,7 +114,7 @@
                                 <td class="py-3.5 align-top">
                                     @if ($item->status === 'pending')
                                         <div class="space-y-2">
-                                            <flux:textarea wire:model="catatan.{{ $item->id }}" placeholder="Catatan penolakan (opsional)" rows="2" />
+                                            <flux:textarea wire:model="catatan.{{ $item->id }}" placeholder="Catatan untuk mahasiswa (opsional)" rows="2" />
 
                                             @error("catatan.{$item->id}")
                                                 <p class="text-xs font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
@@ -130,7 +130,7 @@
                                             </div>
                                         </div>
                                     @else
-                                        <p class="text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->catatan_pengurus ?: '—' }}</p>
+                                        <p class="text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->catatan_pengurus ?: '-' }}</p>
                                         @if ($item->pemutus)
                                             <p class="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">oleh {{ $item->pemutus->name }}</p>
                                         @endif

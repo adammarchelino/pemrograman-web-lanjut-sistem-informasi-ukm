@@ -41,6 +41,12 @@
                     @error('logoUpload')
                         <p class="text-xs font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
+
+                    @if ($ukm->logo && ! $logoUpload)
+                        <flux:button type="button" size="sm" variant="danger" icon="trash" wire:click="hapusLogo" wire:confirm="Hapus logo UKM ini? Logo akan kembali memakai inisial nama.">
+                            Hapus logo
+                        </flux:button>
+                    @endif
                 </div>
             </div>
         </x-ui.panel>

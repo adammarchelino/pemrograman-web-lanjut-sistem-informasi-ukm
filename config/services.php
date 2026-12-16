@@ -28,18 +28,6 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    /*
-    | Integrasi REST API SIP-UKM (backend Node.js/Express).
-    | Dipakai klien web untuk membaca dan mengubah data lewat API.
-    */
-    'sip_ukm_api' => [
-        'base_url' => env('SIP_UKM_API_URL'),
-        'timeout' => (int) env('SIP_UKM_API_TIMEOUT', 10),
-        'email' => env('SIP_UKM_API_EMAIL'),
-        'password' => env('SIP_UKM_API_PASSWORD'),
-        'token_ttl' => (int) env('SIP_UKM_API_TOKEN_TTL', 3000),
-    ],
-
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

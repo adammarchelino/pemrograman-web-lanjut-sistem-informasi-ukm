@@ -1,15 +1,20 @@
-<div class="max-w-5xl mx-auto p-6 space-y-6">
-    <div>
-        <flux:heading size="xl">Tiket Acara Saya</flux:heading>
-        <flux:text>Daftar e-tiket acara UKM yang Anda ikuti.</flux:text>
-    </div>
+<x-ui.page>
+    <x-ui.page-header
+        eyebrow="Tiket acara"
+        title="Tiket Acara Saya"
+        description="Daftar e-tiket acara UKM yang kamu ikuti. Tunjukkan kode atau QR tiket kepada pengurus saat check-in."
+    />
 
     @if ($daftarTiket->isEmpty())
-        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-8 text-center">
-            <flux:text>Belum ada tiket acara yang diterbitkan untuk akun Anda.</flux:text>
-        </div>
+        <x-ui.panel>
+            <x-ui.empty
+                icon="ticket"
+                title="Belum ada tiket acara"
+                description="Tiket muncul di sini setelah pengurus UKM menerbitkannya untuk pendaftaranmu."
+            />
+        </x-ui.panel>
     @else
-        <div class="grid gap-4 md:grid-cols-2">
+        <section class="grid gap-4 md:grid-cols-2">
             @foreach ($daftarTiket as $tiket)
                 @php
                     $registrasi = $tiket->registrasiKegiatan;
@@ -17,31 +22,36 @@
                     $sudahHadir = $registrasi?->presensi !== null;
                 @endphp
 
-                <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 flex flex-col justify-between space-y-4">
+                <article wire:key="tiket-{{ $tiket->id }}" class="flex h-full flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-zinc-900">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">
                                 {{ $kegiatan?->ukm?->nama ?? 'UKM' }}
                             </span>
 
                             @if ($sudahHadir)
-                                <flux:badge color="green">Sudah Hadir</flux:badge>
+                                <x-ui.badge tone="positive">Sudah Hadir</x-ui.badge>
                             @elseif ($tiket->status === 'aktif')
-                                <flux:badge color="blue">Aktif</flux:badge>
+                                <x-ui.badge tone="positive">Aktif</x-ui.badge>
                             @else
-                                <flux:badge color="red">Dibatalkan</flux:badge>
+                                <x-ui.badge tone="negative">Dibatalkan</x-ui.badge>
                             @endif
                         </div>
 
-                        <flux:heading size="lg">{{ $kegiatan?->nama ?? 'Acara UKM' }}</flux:heading>
-                        <flux:text class="font-mono text-xs">{{ $tiket->kode_tiket }}</flux:text>
+                        <h2 class="text-base font-semibold text-slate-950 dark:text-white">{{ $kegiatan?->nama ?? 'Acara UKM' }}</h2>
+                        <p class="font-mono text-xs break-all text-slate-600 dark:text-zinc-300">{{ $tiket->kode_tiket }}</p>
+                        @if ($kegiatan?->mulai_pada)
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">
+                                {{ $kegiatan->mulai_pada->format('d M Y, H:i') }} · {{ $kegiatan->lokasi ?: 'Lokasi menyusul' }}
+                            </p>
+                        @endif
                     </div>
 
                     <flux:button href="{{ route('tiket.show', $tiket->kode_tiket) }}" variant="primary" class="w-full" wire:navigate>
-                        Lihat Detail E-Tiket
+                        Lihat detail tiket
                     </flux:button>
-                </div>
+                </article>
             @endforeach
-        </div>
+        </section>
     @endif
-</div>
+</x-ui.page>

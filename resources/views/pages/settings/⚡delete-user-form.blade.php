@@ -7,7 +7,7 @@ new class extends Component {}; ?>
 <section class="mt-10 space-y-6">
     <div class="relative mb-5">
         <flux:heading>Hapus akun</flux:heading>
-        <flux:subheading>Hapus akunmu beserta seluruh data yang terkait</flux:subheading>
+        <flux:subheading>Akun dengan riwayat keanggotaan atau acara tidak dapat dihapus. Untuk menonaktifkan akun, hubungi Bagian Kemahasiswaan.</flux:subheading>
     </div>
 
     <flux:modal.trigger name="confirm-user-deletion">

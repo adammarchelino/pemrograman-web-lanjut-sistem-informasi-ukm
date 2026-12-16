@@ -18,7 +18,9 @@
             'text-navy-950 dark:text-paper' => $onPaper,
         ])>SIP-UKM</span>
         <span @class([
-            'mt-1.5 block text-[10px] font-medium uppercase tracking-[0.16em]',
+            'mt-1.5 block font-medium uppercase',
+            'whitespace-nowrap text-[9px] tracking-[0.08em]' => $sidebar,
+            'text-[10px] tracking-[0.16em]' => ! $sidebar,
             'hidden sm:block' => $hideInstitution,
             'text-blue-200/70' => $sidebar,
             'text-slate-500 dark:text-zinc-400' => ! $sidebar && ! $onPaper,

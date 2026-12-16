@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Kelola Data UKM — SIP-UKM')]
+#[Title('Kelola Data UKM')]
 class Index extends Component
 {
     use WithFileUploads;
@@ -42,6 +42,8 @@ class Index extends Component
     public bool $showDeactivateModal = false;
 
     public bool $showActivateModal = false;
+
+    public bool $showDeleteSkModal = false;
 
     // Active UKM / Edit ID
     public ?int $editingId = null;
@@ -468,6 +470,76 @@ class Index extends Component
 
         $this->showActivateModal = false;
         $this->selectedUkmId = null;
+    }
+
+    public function confirmDeleteSk(): void
+    {
+        $ukm = $this->ukmUntukHapusSk();
+
+        if ($ukm->isAktif()) {
+            $this->dispatch('toast-show', [
+                'heading' => 'UKM Masih Aktif',
+                'text' => "Nonaktifkan UKM {$ukm->nama} terlebih dahulu sebelum menghapus dokumen SK.",
+                'variant' => 'danger',
+            ]);
+
+            return;
+        }
+
+        $this->showDeleteSkModal = true;
+    }
+
+    public function deleteSk(): void
+    {
+        $ukm = $this->ukmUntukHapusSk();
+
+        if ($ukm->isAktif()) {
+            $this->showDeleteSkModal = false;
+            $this->dispatch('toast-show', [
+                'heading' => 'UKM Masih Aktif',
+                'text' => "Nonaktifkan UKM {$ukm->nama} terlebih dahulu sebelum menghapus dokumen SK.",
+                'variant' => 'danger',
+            ]);
+
+            return;
+        }
+
+        $previousSk = $ukm->sk_path;
+
+        $ukm->update([
+            'sk_path' => null,
+            'sk_nomor' => null,
+            'sk_tanggal' => null,
+        ]);
+
+        $this->deleteReplacedSk($previousSk, null);
+
+        $this->storedSkPath = null;
+        $this->form['sk_nomor'] = '';
+        $this->form['sk_tanggal'] = '';
+        $this->reset('skUpload');
+        $this->resetValidation(['skUpload', 'form.sk_nomor', 'form.sk_tanggal']);
+        $this->showDeleteSkModal = false;
+
+        $this->dispatch('toast-show', [
+            'heading' => 'Dokumen SK Dihapus',
+            'text' => "Dokumen SK {$ukm->nama} berhasil dihapus. Unggah SK baru sebelum mengaktifkan UKM kembali.",
+            'variant' => 'success',
+        ]);
+    }
+
+    private function ukmUntukHapusSk(): Ukm
+    {
+        abort_unless($this->bolehAturSk(), 403);
+
+        if (! $this->editingId) {
+            abort(404);
+        }
+
+        $ukm = Ukm::findOrFail($this->editingId);
+        $this->authorize('update', $ukm);
+
+        return $ukm;
     }
 
     public function render(): View

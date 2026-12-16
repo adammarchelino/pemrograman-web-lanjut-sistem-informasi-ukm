@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Ganti Kata Sandi — SIP-UKM')]
+#[Title('Ganti Kata Sandi')]
 class ChangePassword extends Component
 {
     public string $current_password = '';

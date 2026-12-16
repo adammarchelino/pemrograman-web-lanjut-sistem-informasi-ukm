@@ -34,9 +34,9 @@
                     <flux:icon name="user-plus" class="size-4 shrink-0" />
                     <span class="app-nav-label">Pendaftaran UKM</span>
                 </a>
-                <a href="{{ route('kegiatan.index') }}" title="Kegiatan" @class([$linkClass, request()->routeIs('kegiatan.*') ? $activeClass : $idleClass]) wire:navigate>
+                <a href="{{ route('kegiatan.index') }}" title="Acara" @class([$linkClass, request()->routeIs('kegiatan.*') ? $activeClass : $idleClass]) wire:navigate>
                     <flux:icon name="calendar-days" class="size-4 shrink-0" />
-                    <span class="app-nav-label">Kegiatan</span>
+                    <span class="app-nav-label">Acara</span>
                 </a>
                 <a href="{{ route('tiket.index') }}" title="Tiket Saya" @class([$linkClass, request()->routeIs('tiket.*') ? $activeClass : $idleClass]) wire:navigate>
                     <flux:icon name="ticket" class="size-4 shrink-0" />
@@ -87,9 +87,9 @@
                     <span class="app-nav-label">Pengajuan Anggota</span>
                 </a>
 
-                <a href="{{ route('kegiatan.index') }}" title="Kegiatan" @class([$linkClass, request()->routeIs('kegiatan.*') ? $activeClass : $idleClass]) wire:navigate>
+                <a href="{{ route('kegiatan.index') }}" title="Acara" @class([$linkClass, request()->routeIs('kegiatan.*') ? $activeClass : $idleClass]) wire:navigate>
                     <flux:icon name="calendar-days" class="size-4 shrink-0" />
-                    <span class="app-nav-label">Kegiatan</span>
+                    <span class="app-nav-label">Acara</span>
                 </a>
 
                 <a href="{{ route('pengurus.presensi.index') }}" title="Presensi" @class([$linkClass, request()->routeIs('pengurus.presensi.*') || request()->routeIs('pengurus.kegiatan.presensi') ? $activeClass : $idleClass]) wire:navigate>

@@ -14,7 +14,7 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
-new #[Title('Profile settings')] class extends Component {
+new #[Title('Pengaturan Profil')] class extends Component {
     use ProfileValidationRules, WithFileUploads;
 
     public string $name = '';
@@ -157,7 +157,7 @@ new #[Title('Profile settings')] class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <flux:heading level="2" class="sr-only">{{ __('Pengaturan profil') }}</flux:heading>
 
     <x-pages::settings.layout :heading="__('Profil')" :subheading="__('Kelola foto, identitas, dan alamat email akunmu.')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
@@ -221,13 +221,13 @@ new #[Title('Profile settings')] class extends Component {
                             {{ __('Alamat email belum diverifikasi.') }}
 
                             <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
-                                {{ __('Kirim ulang email verifikasi.') }}
+                                {{ __('Kirim ulang kode verifikasi.') }}
                             </flux:link>
                         </flux:text>
 
                         @if (session('status') === 'verification-link-sent')
                             <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
-                                {{ __('Tautan verifikasi baru sudah dikirim ke alamat emailmu.') }}
+                                {{ __('Kode verifikasi baru sudah dikirim ke alamat emailmu.') }}
                             </flux:text>
                         @endif
                     </div>

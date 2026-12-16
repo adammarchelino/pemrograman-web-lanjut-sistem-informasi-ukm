@@ -1,14 +1,14 @@
 <x-ui.page>
     <x-ui.page-header
         eyebrow="Ruang pengurus"
-        title="Manajemen Kegiatan"
-        description="Kelola jadwal, kapasitas peserta, dan status publikasi kegiatan UKM.">
+        title="Manajemen Acara"
+        description="Kelola jadwal, kapasitas peserta, dan status publikasi acara UKM.">
         <x-slot:actions>
             <flux:button
                 variant="primary"
                 icon="plus"
                 wire:click="bukaForm">
-                Tambah Kegiatan
+                Tambah Acara
             </flux:button>
         </x-slot:actions>
     </x-ui.page-header>
@@ -35,7 +35,7 @@
                 <thead>
                     <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         <th scope="col" class="w-[4%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">No</th>
-                        <th scope="col" class="w-[18%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Kegiatan</th>
+                        <th scope="col" class="w-[18%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Acara</th>
                         <th scope="col" class="w-[12%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">UKM</th>
                         <th scope="col" class="w-[13%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Jadwal</th>
                         <th scope="col" class="w-[11%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Lokasi</th>
@@ -94,18 +94,18 @@
                                     variant="subtle"
                                     :href="route('pengurus.kegiatan.presensi', $item)"
                                     icon="qr-code"
-                                    title="Buka presensi kegiatan"
+                                    title="Buka presensi acara"
                                     wire:navigate>
                                     Presensi
                                 </flux:button>
                                 @endcan
 
-                                <flux:button size="xs" variant="subtle" wire:click="lihatDetail({{ $item->id }})" icon="eye" title="Lihat detail kegiatan">
+                                <flux:button size="xs" variant="subtle" wire:click="lihatDetail({{ $item->id }})" icon="eye"                                 title="Lihat detail acara">
                                     Detail
                                 </flux:button>
 
                                 @if ($bolehKelola)
-                                <flux:button size="xs" variant="subtle" wire:click="editKegiatan({{ $item->id }})" icon="pencil-square" title="Ubah kegiatan">
+                                <flux:button size="xs" variant="subtle" wire:click="editKegiatan({{ $item->id }})" icon="pencil-square"                                     title="Ubah acara">
                                     Ubah
                                 </flux:button>
 
@@ -114,7 +114,7 @@
                                     variant="subtle"
                                     wire:click="lihatPeserta({{ $item->id }})"
                                     icon="users"
-                                    title="Lihat peserta kegiatan">
+                                    title="Lihat peserta acara">
                                     Peserta
                                 </flux:button>
 
@@ -123,7 +123,7 @@
                                     variant="danger"
                                     icon="trash"
                                     wire:click="hapusKegiatan({{ $item->id }})"
-                                    wire:confirm="Yakin ingin menghapus kegiatan ini? Tindakan ini tidak dapat dibatalkan."
+                                    wire:confirm="Yakin ingin menghapus acara ini? Tindakan ini tidak dapat dibatalkan."
                                     wire:loading.attr="disabled"
                                     wire:target="hapusKegiatan">
                                     Hapus
@@ -137,8 +137,8 @@
                         <td colspan="8" class="py-0">
                             <x-ui.empty
                                 icon="calendar-days"
-                                title="Belum ada kegiatan"
-                                description="Kegiatan yang dibuat pengurus UKM akan tampil di sini." />
+                                title="Belum ada acara"
+                                description="Acara yang dibuat pengurus UKM akan tampil di sini." />
                         </td>
                     </tr>
                     @endforelse
@@ -150,15 +150,15 @@
     <flux:modal wire:model="tampilkanForm" class="max-w-2xl">
         <form wire:submit="simpan" class="space-y-6">
             <div>
-                <flux:heading size="lg">{{ $editKegiatanId ? 'Ubah Kegiatan' : 'Tambah Kegiatan' }}</flux:heading>
+                <flux:heading size="lg">{{ $editKegiatanId ? 'Ubah Acara' : 'Tambah Acara' }}</flux:heading>
                 <flux:subheading>
-                    {{ $editKegiatanId ? 'Perbarui jadwal dan status publikasi kegiatan.' : 'Lengkapi jadwal, lokasi, dan kapasitas kegiatan UKM.' }}
+                    {{ $editKegiatanId ? 'Perbarui jadwal dan status publikasi acara.' : 'Lengkapi jadwal, lokasi, dan kapasitas acara UKM.' }}
                 </flux:subheading>
             </div>
 
             <div class="space-y-4">
-                <flux:input wire:model="form.nama" label="Nama Kegiatan" placeholder="Contoh: Workshop Robotika" required />
-                <flux:textarea wire:model="form.deskripsi" label="Deskripsi" rows="3" placeholder="Gambaran singkat kegiatan" required />
+                <flux:input wire:model="form.nama" label="Nama Acara" placeholder="Contoh: Workshop Robotika" required />
+                <flux:textarea wire:model="form.deskripsi" label="Deskripsi" rows="3" placeholder="Gambaran singkat acara" required />
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <flux:input wire:model="form.mulai_pada" type="datetime-local" label="Mulai" required />
@@ -176,9 +176,11 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <flux:select wire:model="form.audiens" label="Audiens">
+                    <flux:select wire:model="form.audiens" label="Audiens" description="Peserta dari luar kampus belum tersedia.">
                         <option value="mahasiswa_poliwangi">Mahasiswa Poliwangi</option>
-                        <option value="umum">Umum</option>
+                        @if (($form->audiens ?? '') === 'umum')
+                            <option value="umum">Umum (data lama)</option>
+                        @endif
                     </flux:select>
 
                     <flux:select wire:model="form.status" label="Status Publikasi">
@@ -205,7 +207,7 @@
         @if ($detail)
         <div class="space-y-6">
             <div>
-                <flux:heading size="lg">Detail Kegiatan</flux:heading>
+                <flux:heading size="lg">Detail Acara</flux:heading>
                 <flux:subheading>{{ $detail->nama }}</flux:subheading>
             </div>
 
@@ -356,10 +358,11 @@
                                     Batalkan
                                 </flux:button>
                                 @elseif ($peserta->status === 'dibatalkan')
-                                <span class="text-xs text-slate-500 dark:text-zinc-400">—</span>
+                                <span class="text-xs text-slate-500 dark:text-zinc-400">-</span>
                                 @else
-                                <span class="text-xs text-slate-500 dark:text-zinc-400" title="Tiket atau presensi sudah terbit, registrasi tidak dapat dibatalkan.">
+                                <span class="block text-xs text-slate-500 dark:text-zinc-400">
                                     Terkunci
+                                    <span class="mt-1 block max-w-[12rem] text-[11px] leading-5 text-slate-500 dark:text-zinc-400">Tiket atau presensi sudah terbit, registrasi tidak dapat dibatalkan.</span>
                                 </span>
                                 @endif
                             </td>

@@ -77,7 +77,30 @@
         </x-ui.panel>
     </div>
 
-    <x-ui.panel title="Buat akun Pengurus Divisi" description="Gunakan jika mahasiswa belum memiliki akun. NIM dan email harus belum terdaftar." icon="user-plus">
+    <x-ui.panel title="Ketua dan Pengurus Inti" description="Ditetapkan oleh Bagian Kemahasiswaan. Daftar ini hanya untuk dilihat." icon="identification">
+        @if ($pengurusUtama->isEmpty())
+            <x-ui.empty icon="identification" title="Belum ada Ketua atau Pengurus Inti" description="Bagian Kemahasiswaan akan menetapkan Ketua dan Pengurus Inti UKM ini." />
+        @else
+            <div class="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-white/10 dark:border-white/10">
+                @foreach ($pengurusUtama as $pengurus)
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-slate-950 dark:text-white">{{ $pengurus->name }}</p>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">{{ $pengurus->email }}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <x-ui.badge tone="neutral">{{ $pengurus->roleLabel() }}</x-ui.badge>
+                            <x-ui.badge :tone="$pengurus->isActive() ? 'positive' : 'negative'">
+                                {{ $pengurus->isActive() ? 'Aktif' : 'Nonaktif' }}
+                            </x-ui.badge>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </x-ui.panel>
+
+    <x-ui.panel title="Buat akun Pengurus Divisi" description="Gunakan jika mahasiswa belum memiliki akun. NIM dan email harus belum terdaftar. Kata sandi sementara wajib diganti saat pengguna masuk pertama kali." icon="user-plus">
         <form wire:submit="createDivisionMember" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <flux:input wire:model="member.name" label="Nama lengkap" required />
             <flux:input wire:model="member.nim" label="NIM" required />
@@ -120,7 +143,7 @@
                             <flux:button size="sm" variant="filled" wire:click="moveMemberToDivision({{ $memberRow->id }})">Simpan divisi</flux:button>
                             <flux:button size="sm" variant="danger" wire:click="deactivateMember({{ $memberRow->id }})" wire:confirm="Nonaktifkan akun ini? Riwayat tetap tersimpan.">Nonaktifkan akun</flux:button>
                         @else
-                            <flux:badge color="zinc" size="sm">Akun nonaktif</flux:badge>
+                            <x-ui.badge tone="negative">Akun nonaktif</x-ui.badge>
                         @endif
                     </div>
                 </div>

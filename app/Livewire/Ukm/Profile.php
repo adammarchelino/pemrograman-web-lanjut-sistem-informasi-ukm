@@ -14,7 +14,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
-#[Title('Profil UKM — SIP-UKM')]
+#[Title('Profil UKM')]
 class Profile extends Component
 {
     use WithFileUploads;
@@ -72,6 +72,23 @@ class Profile extends Component
         $this->logoUpload = null;
         $this->logoPreview = $ukm->fresh()->logoUrl();
         $this->dispatch('toast-show', ['heading' => 'Profil diperbarui', 'text' => 'Perubahan profil UKM langsung tampil di katalog.', 'variant' => 'success']);
+    }
+
+    public function hapusLogo(): void
+    {
+        $ukm = $this->managedUkm();
+        $this->authorize('update', $ukm);
+
+        $previousLogo = $ukm->logo;
+        $ukm->update(['logo' => null]);
+
+        if ($previousLogo && Str::startsWith($previousLogo, 'ukm-logos/')) {
+            Storage::disk('public')->delete($previousLogo);
+        }
+
+        $this->logoUpload = null;
+        $this->logoPreview = null;
+        $this->dispatch('toast-show', ['heading' => 'Logo dihapus', 'text' => 'Logo UKM kembali memakai inisial nama.', 'variant' => 'info']);
     }
 
     private function managedUkm(): Ukm

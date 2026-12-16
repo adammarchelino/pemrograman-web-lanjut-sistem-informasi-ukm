@@ -1,10 +1,10 @@
 <x-ui.page>
     <x-ui.page-header
         :eyebrow="$bolehKelola ? 'Ruang pengurus' : 'Acara kampus'"
-        title="Katalog Kegiatan"
+        title="Katalog Acara"
         :description="$bolehKelola
-            ? 'Kelola jadwal, kapasitas peserta, dan status publikasi kegiatan UKM.'
-            : 'Daftar kegiatan UKM yang sudah dipublikasikan. Tiket diterbitkan pengurus UKM setelah kamu mendaftar.'"
+            ? 'Kelola jadwal, kapasitas peserta, dan status publikasi acara UKM.'
+            : 'Daftar acara UKM yang sudah dipublikasikan. Tiket diterbitkan pengurus UKM setelah kamu mendaftar.'"
     >
     </x-ui.page-header>
 
@@ -30,7 +30,7 @@
                 <thead>
                     <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         <th scope="col" class="w-[4%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">No</th>
-                        <th scope="col" class="w-[18%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Kegiatan</th>
+                        <th scope="col" class="w-[18%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Acara</th>
                         <th scope="col" class="w-[12%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">UKM</th>
                         <th scope="col" class="w-[13%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Jadwal</th>
                         <th scope="col" class="w-[11%] border-b border-slate-200 py-3 pe-3 text-start font-semibold dark:border-white/10">Lokasi</th>
@@ -89,14 +89,14 @@
                                             variant="subtle"
                                             :href="route('pengurus.kegiatan.presensi', $item)"
                                             icon="qr-code"
-                                            title="Buka presensi kegiatan"
+                                            title="Buka presensi acara"
                                             wire:navigate
                                         >
                                             Presensi
                                         </flux:button>
                                     @endcan
 
-                                    <flux:button size="xs" variant="subtle" wire:click="lihatDetail({{ $item->id }})" icon="eye" title="Lihat detail kegiatan">
+                                                                            <flux:button size="xs" variant="subtle" wire:click="lihatDetail({{ $item->id }})" icon="eye" title="Lihat detail acara">
                                         Detail
                                     </flux:button>
 
@@ -108,7 +108,7 @@
                                                 size="xs"
                                                 variant="danger"
                                                 wire:click="batalkanRegistrasi({{ $pendaftaranSaya[$item->id] }})"
-                                                wire:confirm="Yakin ingin membatalkan pendaftaran kegiatan ini?"
+                                                wire:confirm="Yakin ingin membatalkan pendaftaran acara ini?"
                                                 wire:loading.attr="disabled"
                                                 wire:target="batalkanRegistrasi"
                                             >
@@ -142,8 +142,8 @@
                             <td colspan="8" class="py-0">
                                 <x-ui.empty
                                     icon="calendar-days"
-                                    title="Belum ada kegiatan"
-                                    description="Kegiatan yang dibuat pengurus UKM akan tampil di sini."
+                                    title="Belum ada acara"
+                                    description="Acara yang dibuat pengurus UKM akan tampil di sini."
                                 />
                             </td>
                         </tr>
@@ -157,7 +157,7 @@
         @if ($detail)
             <div class="space-y-6">
                 <div>
-                    <flux:heading size="lg">Detail Kegiatan</flux:heading>
+                    <flux:heading size="lg">Detail Acara</flux:heading>
                     <flux:subheading>{{ $detail->nama }}</flux:subheading>
                 </div>
 

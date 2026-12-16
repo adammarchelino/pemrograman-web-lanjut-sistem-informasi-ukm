@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Dashboard;
 
+use App\Models\Keanggotaan;
+use App\Models\PendaftaranAnggota;
 use App\Models\Ukm;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -11,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Dashboard — SIP-UKM')]
+#[Title('Dashboard')]
 class Index extends Component
 {
     public function render(): View
@@ -29,7 +31,7 @@ class Index extends Component
 
             $userCounts = User::query()
                 ->selectRaw('COUNT(*) as total')
-                ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as mahasiswa', [User::ROLE_MAHASISWA])
+                ->selectRaw('SUM(CASE WHEN role = ? AND jabatan_ukm IS NULL THEN 1 ELSE 0 END) as mahasiswa', [User::ROLE_MAHASISWA])
                 ->selectRaw('SUM(CASE WHEN role = ? OR jabatan_ukm IS NOT NULL THEN 1 ELSE 0 END) as pengurus_ukm', [User::ROLE_PENGURUS_UKM])
                 ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as kemahasiswaan', [User::ROLE_KEMAHASISWAAN])
                 ->first();
@@ -45,11 +47,31 @@ class Index extends Component
             ];
         }
 
+        $pengajuanSaya = collect();
+        $anggotaSaya = collect();
+
+        if ($user->isMahasiswa()) {
+            $pengajuanSaya = PendaftaranAnggota::query()
+                ->with('ukm')
+                ->where('user_id', $user->id)
+                ->latest('diajukan_pada')
+                ->take(3)
+                ->get();
+
+            $anggotaSaya = Keanggotaan::query()
+                ->with('ukm')
+                ->where('user_id', $user->id)
+                ->where('status', 'aktif')
+                ->get();
+        }
+
         return view('livewire.dashboard.index', [
             'stats' => $stats,
             'user' => $user,
             'assignedUkm' => $assignedUkm,
             'activeUkmCount' => $activeUkmCount,
+            'pengajuanSaya' => $pengajuanSaya,
+            'anggotaSaya' => $anggotaSaya,
         ]);
     }
 }

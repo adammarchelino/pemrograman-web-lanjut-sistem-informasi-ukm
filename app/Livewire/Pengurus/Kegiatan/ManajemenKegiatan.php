@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Manajemen Kegiatan · SIP-UKM')]
+#[Title('Manajemen Acara')]
 class ManajemenKegiatan extends Component
 {
     use DaftarPeserta;

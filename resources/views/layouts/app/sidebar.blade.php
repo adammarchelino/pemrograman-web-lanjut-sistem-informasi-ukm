@@ -96,7 +96,7 @@
 
                             {{-- Tiket hanya untuk mahasiswa murni; isMahasiswa() juga true untuk pengurus UKM. --}}
                             @if ($user->isMahasiswaMurni())
-                                <flux:menu.item icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>Kegiatan</flux:menu.item>
+                                <flux:menu.item icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>Acara</flux:menu.item>
                                 <flux:menu.item icon="ticket" :href="route('tiket.index')" wire:navigate>Tiket Saya</flux:menu.item>
                             @endif
 
@@ -112,7 +112,7 @@
                                 @if ($user->canManageTeam())
                                     <flux:menu.item icon="user-group" :href="route('ukm.team')" wire:navigate>Divisi &amp; Pengurus</flux:menu.item>
                                 @endif
-                                <flux:menu.item icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>Kegiatan</flux:menu.item>
+                                <flux:menu.item icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>Acara</flux:menu.item>
                                 <flux:menu.item icon="qr-code" :href="route('pengurus.presensi.index')" wire:navigate>Presensi</flux:menu.item>
                             @endif
 

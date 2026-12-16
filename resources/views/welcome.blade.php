@@ -107,7 +107,7 @@
 
                         <p class="mt-5 max-w-xl text-base leading-[1.625] text-slate-600 dark:text-zinc-400">
                             Satu pintu untuk seluruh unit kegiatan mahasiswa Politeknik Negeri Banyuwangi. Lihat status
-                            penerimaan, baca profil dan divisi tiap unit, ajukan keanggotaan, lalu ikuti kegiatan dan
+                            penerimaan, baca profil dan divisi tiap unit, ajukan keanggotaan, lalu ikuti acara dan
                             presensinya dari satu akun.
                         </p>
 
@@ -371,7 +371,7 @@
                                                 href="{{ $tautanProfil }}"
                                                 class="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-400 dark:focus-visible:outline-blue-400"
                                             >
-                                                Detail profil
+                                                Lihat katalog
                                                 <flux:icon.chevron-right class="size-3.5" aria-hidden="true" />
                                             </a>
                                         </div>
@@ -390,7 +390,7 @@
                             Fitur utama sistem
                         </p>
                         <h2 class="mt-3 text-[1.6rem] font-bold leading-tight tracking-[-0.02em] text-slate-950 sm:text-[2rem] dark:text-zinc-100">
-                            Kelola keanggotaan dan kegiatan kampus tanpa birokrasi manual.
+                            Kelola keanggotaan dan acara kampus tanpa birokrasi manual.
                         </h2>
                         <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
                             Semua interaksi antara mahasiswa, pengurus UKM, dan Bagian Kemahasiswaan berada dalam satu
@@ -407,7 +407,7 @@
                                 Profil unit terbuka untuk semua mahasiswa
                             </h3>
                             <p class="mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                Setiap UKM mencantumkan deskripsi, visi, misi, dan daftar divisinya. Kamu bisa membaca
+                                Setiap UKM mencantumkan deskripsi dan status penerimaan anggotanya. Kamu bisa membaca
                                 isi organisasinya lebih dulu sebelum memutuskan mengajukan keanggotaan.
                             </p>
 
@@ -441,8 +441,8 @@
                                     Status pengajuan terlacak
                                 </h3>
                                 <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                    Pantau pengajuanmu dari dashboard: menunggu, diterima, atau ditolak, tanpa perlu
-                                    bertanya ke sekretariat.
+                                    Pantau pengajuanmu di halaman Pendaftaran UKM: menunggu, diterima, atau ditolak,
+                                    tanpa perlu bertanya ke sekretariat.
                                 </p>
                             </div>
                             <a href="#alur" class="mt-5 inline-flex min-h-11 items-center gap-1 font-label text-[10px] font-semibold uppercase tracking-[0.06em] text-blue-700 hover:underline dark:text-blue-400">
@@ -460,7 +460,7 @@
                                     E-tiket dan presensi
                                 </h3>
                                 <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                    Kegiatan yang kamu ikuti punya tiket dengan kode unik dan QR. Pengurus memindai
+                                    Acara yang kamu ikuti punya tiket dengan kode unik dan QR. Pengurus memindai
                                     atau mencatat kode itu saat acara berlangsung.
                                 </p>
                             </div>
@@ -477,12 +477,12 @@
                                 Dashboard untuk pengurus dan Kemahasiswaan
                             </h3>
                             <p class="mt-2 max-w-lg text-sm leading-6 text-slate-300">
-                                Pengurus mengelola anggota, divisi, kegiatan, peserta, dan presensi unitnya. Bagian
+                                Pengurus mengelola anggota, divisi, acara, peserta, dan presensi unitnya. Bagian
                                 Kemahasiswaan memantau pengajuan anggota lintas UKM dalam satu halaman hanya-baca.
                             </p>
                             <ul class="mt-5 flex flex-wrap gap-2">
                                 <li class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.06em] text-sky-200">Kelola anggota</li>
-                                <li class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.06em] text-sky-200">Publikasi kegiatan</li>
+                                <li class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.06em] text-sky-200">Publikasi acara</li>
                                 <li class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.06em] text-sky-200">Presensi tiket</li>
                                 <li class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-label text-[10px] uppercase tracking-[0.06em] text-sky-200">Pantau pengajuan</li>
                             </ul>
@@ -511,8 +511,8 @@
                                 <span class="font-label text-2xl font-extrabold tabular-nums text-blue-700 dark:text-blue-400" aria-hidden="true">01</span>
                                 <h3 class="mt-2 text-base font-bold text-slate-950 dark:text-zinc-100">Registrasi akun</h3>
                                 <p class="mt-1.5 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                    Daftar dengan email aktif, verifikasi lewat tautan yang dikirim sistem, lalu masuk ke
-                                    dashboard.
+                                    Daftar dengan email aktif, verifikasi dengan kode 6 digit yang dikirim ke email, lalu
+                                    masuk ke dashboard.
                                 </p>
                             </div>
                             <p class="mt-4 border-t border-slate-100 pt-2 font-label text-[10px] uppercase tracking-[0.06em] text-slate-500 dark:border-charcoal-line dark:text-zinc-400">Sekali daftar</p>
@@ -541,9 +541,9 @@
                         <li class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-colors hover:border-slate-300 dark:border-charcoal-line dark:bg-charcoal-raised dark:hover:border-white/20">
                             <div>
                                 <span class="font-label text-2xl font-extrabold tabular-nums text-blue-700 dark:text-blue-400" aria-hidden="true">04</span>
-                                <h3 class="mt-2 text-base font-bold text-slate-950 dark:text-zinc-100">Ikuti kegiatan</h3>
+                                <h3 class="mt-2 text-base font-bold text-slate-950 dark:text-zinc-100">Ikuti acara</h3>
                                 <p class="mt-1.5 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                    Setelah pengurus meninjau, status keanggotaanmu muncul di dashboard. Daftar kegiatan
+                                    Setelah pengurus meninjau, status keanggotaanmu muncul di dashboard. Daftar acara
                                     yang dibuka, lalu simpan tiketnya.
                                 </p>
                             </div>
@@ -619,8 +619,9 @@
                                 <flux:icon.chevron-down class="size-4 shrink-0 text-blue-700 transition-transform group-open:rotate-180 dark:text-blue-400" aria-hidden="true" />
                             </summary>
                             <div class="px-4 pb-4 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                Akun dengan peran pengurus UKM disiapkan oleh Bagian Kemahasiswaan. Setelah akun aktif,
-                                dashboard pengurus langsung terbuka untuk unit yang menjadi tanggung jawabnya.
+                                Akun dengan peran pengurus UKM disiapkan oleh Bagian Kemahasiswaan atau Pengurus Inti
+                                UKM. Setelah akun aktif, dashboard pengurus langsung terbuka untuk unit yang menjadi
+                                tanggung jawabnya.
                             </div>
                         </details>
                     </div>
@@ -634,10 +635,10 @@
 
                         <div class="z-10 max-w-xl">
                             <p class="font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-400">
-                                Mahasiswa, pengurus, dan pembina kemahasiswaan
+                                Mahasiswa, pengurus, dan Bagian Kemahasiswaan
                             </p>
                             <h2 class="mt-3 text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
-                                Masuk untuk memantau pendaftaran dan kegiatan yang kamu ikuti.
+                                Masuk untuk memantau pendaftaran dan acara yang kamu ikuti.
                             </h2>
                             <p class="mt-3 text-sm leading-6 text-slate-300">
                                 Pastikan data NIM dan kontak di akunmu sudah benar sebelum mengirim pengajuan.
@@ -683,7 +684,7 @@
 
                         <p class="mt-4 max-w-sm text-sm leading-6 text-slate-600 dark:text-zinc-400">
                             Sistem Informasi Pengelolaan Unit Kegiatan Mahasiswa (SIP-UKM) Politeknik Negeri
-                            Banyuwangi. Direktori, pengajuan keanggotaan, kegiatan, tiket, dan presensi dalam satu akun.
+                            Banyuwangi.                             Direktori, pengajuan keanggotaan, acara, tiket, dan presensi dalam satu akun.
                         </p>
 
                         <p class="mt-4 flex items-start gap-2 font-label text-[10px] uppercase tracking-[0.06em] text-slate-500 dark:text-zinc-400">

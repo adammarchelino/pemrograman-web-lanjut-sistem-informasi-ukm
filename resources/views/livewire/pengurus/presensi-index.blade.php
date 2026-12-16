@@ -6,7 +6,7 @@
     >
         <x-slot:actions>
             <flux:button variant="subtle" icon="calendar-days" :href="route('kegiatan.index')" wire:navigate>
-                Kelola kegiatan
+                Kelola acara
             </flux:button>
         </x-slot:actions>
     </x-ui.page-header>

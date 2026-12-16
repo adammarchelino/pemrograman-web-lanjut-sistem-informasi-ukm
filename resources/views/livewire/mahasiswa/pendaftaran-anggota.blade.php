@@ -107,7 +107,7 @@
                                     <x-ui.badge :tone="$statusTone">{{ $statusLabel }}</x-ui.badge>
                                 </td>
                                 <td class="py-3.5 align-middle text-xs leading-5 text-slate-600 dark:text-zinc-300">
-                                    {{ $item->catatan_pengurus ?: '—' }}
+                                    {{ $item->catatan_pengurus ?: '-' }}
                                 </td>
                             </tr>
                         @endforeach

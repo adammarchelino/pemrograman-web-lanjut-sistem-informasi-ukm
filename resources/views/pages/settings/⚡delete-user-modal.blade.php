@@ -2,6 +2,7 @@
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -22,6 +23,31 @@ new class extends Component {
 
         $user = Auth::user();
 
+        if (
+            $user->isKemahasiswaan()
+            && ! User::query()
+                ->where('role', User::ROLE_KEMAHASISWAAN)
+                ->where('akun_aktif', true)
+                ->whereKeyNot($user->id)
+                ->exists()
+        ) {
+            $this->addError('password', 'Akun Bagian Kemahasiswaan terakhir tidak dapat dihapus.');
+
+            return;
+        }
+
+        $punyaRiwayat = $user->pendaftaranAnggota()->exists()
+            || $user->keputusanPendaftaranAnggota()->exists()
+            || $user->keanggotaan()->exists()
+            || $user->registrasiKegiatan()->exists()
+            || $user->presensiDicatat()->exists();
+
+        if ($punyaRiwayat) {
+            $this->addError('password', 'Akun tidak dapat dihapus karena memiliki riwayat pengajuan, keanggotaan, pendaftaran acara, atau presensi. Hubungi Bagian Kemahasiswaan untuk menonaktifkan akun.');
+
+            return;
+        }
+
         if ($user->foto_profil) {
             Storage::disk('public')->delete($user->foto_profil);
         }
@@ -38,7 +64,7 @@ new class extends Component {
             <flux:heading size="lg">Yakin ingin menghapus akunmu?</flux:heading>
 
             <flux:subheading>
-                Setelah dihapus, seluruh data akun hilang permanen. Masukkan kata sandi untuk mengonfirmasi penghapusan akun ini.
+Setelah dihapus, data akun hilang permanen. Akun dengan riwayat keanggotaan atau acara tidak dapat dihapus. Masukkan kata sandi untuk mengonfirmasi.
             </flux:subheading>
         </div>
 

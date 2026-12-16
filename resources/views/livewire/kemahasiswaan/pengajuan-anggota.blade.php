@@ -124,7 +124,7 @@
                                 </td>
 
                                 <td class="py-3.5 pe-3 align-top">
-                                    <p class="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->jawaban_formulir['alasan'] ?? '—' }}</p>
+                                    <p class="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-zinc-300">{{ $item->jawaban_formulir['alasan'] ?? '-' }}</p>
                                 </td>
 
                                 <td class="py-3.5 pe-3 align-top text-xs tabular-nums text-slate-500 dark:text-zinc-400">

@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Katalog Kegiatan · SIP-UKM')]
+#[Title('Katalog Acara')]
 class KatalogKegiatan extends Component
 {
     use PendaftaranKegiatan;

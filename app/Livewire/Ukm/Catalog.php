@@ -10,7 +10,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Katalog UKM — SIP-UKM')]
+#[Title('Katalog UKM')]
 class Catalog extends Component
 {
     #[Url]

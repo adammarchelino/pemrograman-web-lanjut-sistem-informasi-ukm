@@ -8,8 +8,10 @@ use App\Services\TiketPresensiService;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Title('Presensi Acara')]
 class PresensiKegiatan extends Component
 {
     #[Locked]

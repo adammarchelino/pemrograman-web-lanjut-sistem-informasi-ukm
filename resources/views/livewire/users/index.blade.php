@@ -20,7 +20,7 @@
 
     <x-ui.panel flush>
         <div class="border-b border-slate-200 p-4 dark:border-white/10">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5">
                 <div class="md:col-span-2">
                     <flux:input
                         wire:model.live.debounce.300ms="search"
@@ -30,18 +30,24 @@
                     />
                 </div>
 
-                <flux:select wire:model.live="filterRole" placeholder="Semua Role">
+                <flux:select wire:model.live="filterRole" aria-label="Filter role">
                     <option value="">Semua Role</option>
                     <option value="kemahasiswaan">Bagian Kemahasiswaan</option>
                     <option value="pengurus_ukm">Pengurus UKM</option>
                     <option value="mahasiswa">Mahasiswa</option>
                 </flux:select>
 
-                <flux:select wire:model.live="filterUkm" placeholder="Semua UKM">
+                <flux:select wire:model.live="filterUkm" aria-label="Filter afiliasi UKM">
                     <option value="">Semua Afiliasi UKM</option>
                     @foreach ($ukmList as $ukmItem)
                         <option value="{{ $ukmItem->id }}">{{ $ukmItem->nama }}</option>
                     @endforeach
+                </flux:select>
+
+                <flux:select wire:model.live="filterStatus" aria-label="Filter status akun">
+                    <option value="">Semua Status Akun</option>
+                    <option value="aktif">Aktif</option>
+                    <option value="nonaktif">Nonaktif</option>
                 </flux:select>
             </div>
 
@@ -51,7 +57,7 @@
                     <span>pengguna ditemukan</span>
                 </p>
 
-                @if ($search !== '' || $filterRole !== '' || $filterUkm !== '')
+                @if ($search !== '' || $filterRole !== '' || $filterUkm !== '' || $filterStatus !== '')
                     <flux:button variant="subtle" size="sm" wire:click="resetFilters" icon="arrow-path">Reset Filter</flux:button>
                 @endif
             </div>
@@ -211,6 +217,7 @@
                     type="password"
                     label="{{ $editingUserId ? 'Kata Sandi Baru (Kosongkan jika tidak diubah)' : 'Kata Sandi Awal' }}"
                     placeholder="{{ $editingUserId ? '••••••••' : 'Minimal 8 karakter' }}"
+                    description="{{ $editingUserId ? 'Isi hanya jika kata sandi ingin diubah. Pengguna wajib menggantinya saat masuk berikutnya.' : 'Pengguna wajib mengganti kata sandi sementara ini saat masuk pertama.' }}"
                     viewable
                 />
             </div>

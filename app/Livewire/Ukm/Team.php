@@ -13,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Tim dan Divisi UKM — SIP-UKM')]
+#[Title('Tim dan Divisi UKM')]
 class Team extends Component
 {
     public string $divisionName = '';
@@ -215,10 +215,17 @@ class Team extends Component
             $this->divisionAssignments[$member->id] ??= (string) ($member->divisi_ukm_id ?? '');
         }
 
+        $pengurusUtama = $ukm->pengurus()
+            ->with('divisiUkm')
+            ->whereIn('jabatan_ukm', ['ketua', 'inti'])
+            ->orderBy('name')
+            ->get();
+
         return view('livewire.ukm.team', [
             'ukm' => $ukm,
             'divisions' => $ukm->divisi()->withCount('pengurus')->orderBy('nama')->get(),
             'members' => $members,
+            'pengurusUtama' => $pengurusUtama,
             'candidate' => $this->candidateId ? User::find($this->candidateId) : null,
         ]);
     }

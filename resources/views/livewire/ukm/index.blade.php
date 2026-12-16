@@ -90,7 +90,7 @@
                                             <div class="line-clamp-2 text-xs leading-5 text-slate-500 dark:text-zinc-400">{{ Str::limit($ukm->deskripsi, 90) }}</div>
                                         @endif
                                         <x-ui.badge :tone="$ukm->punyaSk() ? 'positive' : 'warning'" class="mt-1">
-                                            {{ $ukm->punyaSk() ? 'SK terverifikasi' : 'SK belum diunggah' }}
+                                            {{ $ukm->punyaSk() ? 'SK tersimpan' : 'SK belum diunggah' }}
                                         </x-ui.badge>
                                     </div>
                                 </div>
@@ -235,9 +235,29 @@
                         @enderror
 
                         @if ($storedSkPath && $editingId)
-                            <flux:link :href="route('ukm.sk.show', $editingId)" target="_blank" class="text-xs">
-                                Lihat dokumen SK yang tersimpan
-                            </flux:link>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <flux:link :href="route('ukm.sk.show', $editingId)" target="_blank" class="text-xs">
+                                    Lihat dokumen SK yang tersimpan
+                                </flux:link>
+
+                                <flux:button
+                                    type="button"
+                                    size="sm"
+                                    variant="danger"
+                                    icon="trash"
+                                    wire:click="confirmDeleteSk"
+                                    wire:loading.attr="disabled"
+                                    wire:target="confirmDeleteSk"
+                                >
+                                    Hapus SK
+                                </flux:button>
+                            </div>
+
+                            @if (($form['status'] ?? '') === 'aktif')
+                                <p class="text-xs leading-5 text-slate-500 dark:text-zinc-400">
+                                    Nonaktifkan UKM terlebih dahulu bila ingin menghapus dokumen SK.
+                                </p>
+                            @endif
                         @endif
 
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -329,7 +349,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Dokumen SK</p>
                         <x-ui.badge :tone="$selectedUkm->punyaSk() ? 'positive' : 'warning'">
-                            {{ $selectedUkm->punyaSk() ? 'SK terverifikasi' : 'SK belum diunggah' }}
+                            {{ $selectedUkm->punyaSk() ? 'SK tersimpan' : 'SK belum diunggah' }}
                         </x-ui.badge>
                     </div>
                     <p class="text-xs leading-5 text-slate-600 dark:text-zinc-300">
@@ -407,6 +427,29 @@
                 <flux:button variant="danger" wire:click="deactivate" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="deactivate">Ya, Nonaktifkan</span>
                     <span wire:loading wire:target="deactivate">Memproses...</span>
+                </flux:button>
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal wire:model="showDeleteSkModal" class="max-w-lg">
+        <div class="space-y-4">
+            <div class="flex items-center gap-3">
+                <span class="flex size-10 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+                    <flux:icon name="trash" class="size-5" />
+                </span>
+                <flux:heading size="lg">Hapus Dokumen SK?</flux:heading>
+            </div>
+
+            <div class="rounded-lg bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 dark:bg-white/5 dark:text-zinc-300">
+                Berkas dokumen SK, nomor SK, dan tanggal SK akan dihapus permanen dari data UKM ini. UKM tidak dapat diaktifkan kembali sampai dokumen SK baru diunggah.
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <flux:modal.close><flux:button variant="filled">Batal</flux:button></flux:modal.close>
+                <flux:button variant="danger" wire:click="deleteSk" wire:loading.attr="disabled">
+                    <span wire:loading.remove wire:target="deleteSk">Ya, Hapus SK</span>
+                    <span wire:loading wire:target="deleteSk">Menghapus...</span>
                 </flux:button>
             </div>
         </div>

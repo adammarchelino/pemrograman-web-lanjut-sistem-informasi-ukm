@@ -41,9 +41,6 @@
                                 <x-ui.badge :tone="$ukm->isPendaftaranDibuka() ? 'positive' : 'negative'">
                                     Pendaftaran {{ $ukm->isPendaftaranDibuka() ? 'dibuka' : 'ditutup' }}
                                 </x-ui.badge>
-                                <x-ui.badge :tone="$ukm->punyaSk() ? 'positive' : 'warning'">
-                                    SK {{ $ukm->punyaSk() ? 'terverifikasi' : 'belum ada' }}
-                                </x-ui.badge>
                             </div>
                         </div>
                     </div>

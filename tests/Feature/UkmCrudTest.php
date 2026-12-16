@@ -322,3 +322,66 @@ it('allows kemahasiswaan to deactivate and activate ukm without deleting data', 
 
     expect($ukm->fresh()->status)->toBe('aktif');
 });
+
+it('allows kemahasiswaan to delete the sk document of an inactive ukm', function () {
+    Storage::fake('local');
+
+    $ukm = Ukm::factory()->create(['status' => 'nonaktif']);
+    Storage::disk('local')->put($ukm->sk_path, 'dokumen sk');
+    $skPath = $ukm->sk_path;
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+
+    Livewire::actingAs($kemahasiswaan)
+        ->test(UkmIndex::class)
+        ->call('openEditModal', $ukm->id)
+        ->call('confirmDeleteSk')
+        ->assertSet('showDeleteSkModal', true)
+        ->call('deleteSk')
+        ->assertSet('showDeleteSkModal', false)
+        ->assertSet('storedSkPath', null)
+        ->assertDispatched('toast-show');
+
+    $ukm->refresh();
+
+    expect($ukm->sk_path)->toBeNull()
+        ->and($ukm->sk_nomor)->toBeNull()
+        ->and($ukm->sk_tanggal)->toBeNull()
+        ->and($ukm->punyaSk())->toBeFalse();
+
+    Storage::disk('local')->assertMissing($skPath);
+});
+
+it('refuses to delete the sk document while the ukm is active', function () {
+    Storage::fake('local');
+
+    $ukm = Ukm::factory()->create(['status' => 'aktif']);
+    Storage::disk('local')->put($ukm->sk_path, 'dokumen sk');
+    $skPath = $ukm->sk_path;
+    $kemahasiswaan = User::factory()->create(['role' => 'kemahasiswaan']);
+
+    Livewire::actingAs($kemahasiswaan)
+        ->test(UkmIndex::class)
+        ->call('openEditModal', $ukm->id)
+        ->call('confirmDeleteSk')
+        ->assertSet('showDeleteSkModal', false)
+        ->call('deleteSk')
+        ->assertSet('showDeleteSkModal', false);
+
+    expect($ukm->fresh()->sk_path)->toBe($skPath);
+    Storage::disk('local')->assertExists($skPath);
+});
+
+it('forbids a non-kemahasiswaan user from deleting the sk document', function () {
+    $ukm = Ukm::factory()->create(['status' => 'nonaktif']);
+    $ketua = User::factory()->create([
+        'role' => 'pengurus_ukm',
+        'jabatan_ukm' => 'ketua',
+        'ukm_id' => $ukm->id,
+    ]);
+
+    Livewire::actingAs($ketua)
+        ->test(UkmIndex::class)
+        ->assertForbidden();
+
+    expect($ukm->fresh()->punyaSk())->toBeTrue();
+});

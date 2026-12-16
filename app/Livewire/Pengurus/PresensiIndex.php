@@ -9,7 +9,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Presensi Acara · SIP-UKM')]
+#[Title('Presensi Acara')]
 class PresensiIndex extends Component
 {
     public function mount(): void

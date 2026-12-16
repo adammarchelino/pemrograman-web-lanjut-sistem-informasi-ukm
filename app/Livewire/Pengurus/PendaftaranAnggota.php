@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Pengajuan Anggota UKM — SIP-UKM')]
+#[Title('Pengajuan Anggota UKM')]
 class PendaftaranAnggota extends Component
 {
     use WithPagination;

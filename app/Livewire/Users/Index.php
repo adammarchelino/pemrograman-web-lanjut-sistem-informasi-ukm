@@ -18,7 +18,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Kelola User & Role — SIP-UKM')]
+#[Title('Kelola User & Role')]
 class Index extends Component
 {
     use WithPagination;
@@ -31,6 +31,9 @@ class Index extends Component
 
     #[Url]
     public string $filterUkm = '';
+
+    #[Url]
+    public string $filterStatus = '';
 
     // Modal Visibility
     public bool $showFormModal = false;
@@ -78,6 +81,11 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterStatus(): void
+    {
+        $this->resetPage();
+    }
+
     public function updatedFormRole(string $role): void
     {
         if ($role === User::ROLE_PENGURUS_UKM && blank($this->form['jabatan_ukm'])) {
@@ -93,7 +101,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'filterRole', 'filterUkm']);
+        $this->reset(['search', 'filterRole', 'filterUkm', 'filterStatus']);
         $this->resetPage();
     }
 
@@ -251,7 +259,7 @@ class Index extends Component
 
             if (! empty($this->form['password'])) {
                 $payload['password'] = Hash::make($this->form['password']);
-                $payload['wajib_ganti_password'] = $ukmId !== null;
+                $payload['wajib_ganti_password'] = true;
             }
 
             // Jangan sampai peran terakhir Bagian Kemahasiswaan hilang.
@@ -291,7 +299,7 @@ class Index extends Component
                     'divisi_ukm_id' => $divisionId,
                     'password' => Hash::make($this->form['password']),
                     'akun_aktif' => true,
-                    'wajib_ganti_password' => $ukmId !== null,
+                    'wajib_ganti_password' => true,
                     'email_verified_at' => now(),
                 ]);
             });
@@ -442,7 +450,7 @@ class Index extends Component
     {
         $userCounts = User::query()
             ->selectRaw('COUNT(*) as total')
-            ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as mahasiswa', [User::ROLE_MAHASISWA])
+            ->selectRaw('SUM(CASE WHEN role = ? AND jabatan_ukm IS NULL THEN 1 ELSE 0 END) as mahasiswa', [User::ROLE_MAHASISWA])
             ->selectRaw('SUM(CASE WHEN role = ? OR jabatan_ukm IS NOT NULL THEN 1 ELSE 0 END) as pengurus_ukm', [User::ROLE_PENGURUS_UKM])
             ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as kemahasiswaan', [User::ROLE_KEMAHASISWAAN])
             ->first();
@@ -463,6 +471,8 @@ class Index extends Component
             ->when($this->filterUkm !== '', function ($q) {
                 $q->where('ukm_id', $this->filterUkm);
             })
+            ->when($this->filterStatus === 'aktif', fn ($q) => $q->where('akun_aktif', true))
+            ->when($this->filterStatus === 'nonaktif', fn ($q) => $q->where('akun_aktif', false))
             ->orderBy('name', 'asc');
 
         $users = $query->paginate(10);

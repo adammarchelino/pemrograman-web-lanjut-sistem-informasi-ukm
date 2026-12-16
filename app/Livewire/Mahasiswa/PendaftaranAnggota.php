@@ -15,7 +15,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Pendaftaran Anggota UKM — SIP-UKM')]
+#[Title('Pendaftaran Anggota UKM')]
 class PendaftaranAnggota extends Component
 {
     #[Url(as: 'ukm')]
