@@ -30,7 +30,7 @@
                 <article wire:key="ukm-card-{{ $ukm->id }}" class="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-colors hover:border-blue-300 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-blue-800">
                     <div class="flex items-center gap-3 border-b border-slate-100 p-5 dark:border-white/10">
                         @if ($ukm->logoUrl())
-                            <img src="{{ $ukm->logoUrl() }}" alt="Logo {{ $ukm->nama }}" class="size-12 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-white/10" loading="lazy">
+                            <img src="{{ $ukm->logoUrl() }}" alt="Logo {{ $ukm->nama }}" width="48" height="48" class="size-12 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-white/10" loading="lazy" decoding="async">
                         @else
                             <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-navy-950 text-sm font-semibold text-white">{{ $ukm->inisial() }}</div>
                         @endif

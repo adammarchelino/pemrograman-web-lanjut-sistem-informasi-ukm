@@ -87,13 +87,6 @@
         <script type="application/ld+json">
             {!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
         </script>
-
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
-            rel="stylesheet"
-        >
     </head>
     <body class="min-h-svh bg-white font-display text-slate-900 antialiased dark:bg-charcoal dark:text-zinc-100">
         <a

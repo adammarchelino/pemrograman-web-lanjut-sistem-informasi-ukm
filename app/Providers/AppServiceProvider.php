@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -51,14 +50,15 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Jangan menyentuh database saat build (config:cache) atau saat DB
-        // belum siap; semua akses DB dibungkus try/catch.
+        // belum siap; semua akses DB dibungkus try/catch. Query hanya menyentuh
+        // baris yang belum menjadi Kemahasiswaan agar tidak menulis setiap request.
         try {
-            if (! Schema::hasTable('users')) {
-                return;
-            }
-
             User::query()
                 ->where('email', $email)
+                ->where(function ($query) {
+                    $query->where('role', '!=', User::ROLE_KEMAHASISWAAN)
+                        ->orWhere('akun_aktif', false);
+                })
                 ->update([
                     'role' => User::ROLE_KEMAHASISWAAN,
                     'akun_aktif' => true,

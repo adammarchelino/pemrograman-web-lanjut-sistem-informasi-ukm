@@ -77,7 +77,7 @@
                             <td class="py-3.5 pe-3 align-middle">
                                 <div class="flex items-center gap-3">
                                     @if ($ukm->logoUrl())
-                                        <img src="{{ $ukm->logoUrl() }}" alt="Logo {{ $ukm->nama }}" class="size-10 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-white/10" loading="lazy">
+                                        <img src="{{ $ukm->logoUrl() }}" alt="Logo {{ $ukm->nama }}" width="40" height="40" class="size-10 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-white/10" loading="lazy" decoding="async">
                                     @else
                                         <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-navy-950 text-xs font-semibold text-white">
                                             {{ $ukm->inisial() }}

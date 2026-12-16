@@ -23,38 +23,45 @@ use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
-    $ukmAktif = Ukm::query()
-        ->where('status', Ukm::STATUS_AKTIF)
-        ->with(['divisi' => fn ($query) => $query->orderBy('nama')])
-        ->withCount(['keanggotaan as anggota_aktif_count' => fn ($query) => $query->where('status', 'aktif')])
-        ->orderBy('nama')
-        ->get([
-            'id',
-            'nama',
-            'logo',
-            'deskripsi',
-            'status_pendaftaran_anggota',
-            'pendaftaran_anggota_dibuka_pada',
-            'pendaftaran_anggota_ditutup_pada',
-        ]);
+    // Halaman depan paling sering dibuka. Simpan hasil query sebentar dan
+    // bersihkan cache dari model Ukm/Keanggotaan setiap ada perubahan data.
+    $data = Cache::remember('landing:data', now()->addMinute(), function (): array {
+        $ukmAktif = Ukm::query()
+            ->where('status', Ukm::STATUS_AKTIF)
+            ->with(['divisi' => fn ($query) => $query->orderBy('nama')])
+            ->withCount(['keanggotaan as anggota_aktif_count' => fn ($query) => $query->where('status', 'aktif')])
+            ->orderBy('nama')
+            ->get([
+                'id',
+                'nama',
+                'logo',
+                'deskripsi',
+                'status_pendaftaran_anggota',
+                'pendaftaran_anggota_dibuka_pada',
+                'pendaftaran_anggota_ditutup_pada',
+            ]);
 
-    // Kartu contoh di hero memakai unit yang benar-benar sedang membuka penerimaan.
-    $ukmSorotan = $ukmAktif->first(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
-        ?? $ukmAktif->first();
+        // Kartu contoh di hero memakai unit yang benar-benar sedang membuka penerimaan.
+        $ukmSorotan = $ukmAktif->first(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())
+            ?? $ukmAktif->first();
 
-    return view('welcome', [
-        'ukm' => $ukmAktif,
-        'ukmSorotan' => $ukmSorotan,
-        'contohDivisi' => $ukmSorotan?->divisi->take(3) ?? collect(),
-        'totalUkm' => Ukm::query()->count(),
-        'totalAktif' => $ukmAktif->count(),
-        'anggotaAktif' => Keanggotaan::query()->where('status', 'aktif')->distinct()->count('user_id'),
-        'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
-    ]);
+        return [
+            'ukm' => $ukmAktif,
+            'ukmSorotan' => $ukmSorotan,
+            'contohDivisi' => $ukmSorotan?->divisi->take(3) ?? collect(),
+            'totalUkm' => Ukm::query()->count(),
+            'totalAktif' => $ukmAktif->count(),
+            'anggotaAktif' => Keanggotaan::query()->where('status', 'aktif')->distinct()->count('user_id'),
+            'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
+        ];
+    });
+
+    return view('welcome', $data);
 })->name('home');
 
 Route::get('sitemap.xml', function () {
