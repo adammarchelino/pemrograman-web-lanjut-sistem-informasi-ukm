@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -29,12 +28,6 @@ class Ukm extends Model
 
     /** @use HasFactory<UkmFactory> */
     use HasFactory;
-
-    protected static function booted(): void
-    {
-        static::saved(fn () => Cache::forget('landing:data'));
-        static::deleted(fn () => Cache::forget('landing:data'));
-    }
 
     protected function casts(): array
     {
