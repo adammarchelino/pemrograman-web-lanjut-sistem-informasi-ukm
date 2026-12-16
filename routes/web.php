@@ -21,6 +21,7 @@ use App\Models\Keanggotaan;
 use App\Models\Ukm;
 use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +56,22 @@ Route::get('/', function () {
         'pendaftaranDibuka' => $ukmAktif->filter(fn (Ukm $ukm): bool => $ukm->isPendaftaranDibuka())->count(),
     ]);
 })->name('home');
+
+Route::get('sitemap.xml', function () {
+    $lastmod = Ukm::query()->max('updated_at');
+    $lastmod = $lastmod ? Carbon::parse($lastmod)->toAtomString() : now()->toAtomString();
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+        .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
+        .'  <url>'."\n"
+        .'    <loc>'.e(route('home')).'</loc>'."\n"
+        .'    <lastmod>'.$lastmod.'</lastmod>'."\n"
+        .'    <changefreq>daily</changefreq>'."\n"
+        .'    <priority>1.0</priority>'."\n"
+        .'  </url>'."\n"
+        .'</urlset>'."\n";
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
 
 // Ganti password akun
 Route::middleware(['auth', 'account.active', 'verified'])

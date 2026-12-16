@@ -1,12 +1,92 @@
 @php
     $tautanProfil = auth()->check() ? route('ukm.catalog') : route('login');
     $tahun = now()->year;
+    $deskripsiSitus = 'SIP-UKM adalah portal resmi Unit Kegiatan Mahasiswa (UKM) Politeknik Negeri Banyuwangi (Poliwangi). Lihat daftar UKM, status penerimaan anggota, ajukan keanggotaan, ikuti acara, dan kelola tiket serta presensi.';
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                '@id' => route('home').'#website',
+                'url' => route('home'),
+                'name' => 'SIP-UKM',
+                'alternateName' => 'Sistem Informasi Pengelolaan Unit Kegiatan Mahasiswa Poliwangi',
+                'description' => $deskripsiSitus,
+                'inLanguage' => 'id-ID',
+                'publisher' => ['@id' => route('home').'#organisasi'],
+            ],
+            [
+                '@type' => 'CollegeOrUniversity',
+                '@id' => route('home').'#organisasi',
+                'name' => 'Politeknik Negeri Banyuwangi',
+                'alternateName' => 'Poliwangi',
+                'url' => 'https://poliwangi.ac.id',
+                'logo' => asset('images/logo-poliwangi.svg'),
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Jl. Raya Jember KM 13 Labanasem, Kabat',
+                    'addressLocality' => 'Banyuwangi',
+                    'addressRegion' => 'Jawa Timur',
+                    'addressCountry' => 'ID',
+                ],
+            ],
+            [
+                '@type' => 'FAQPage',
+                '@id' => route('home').'#faq',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apakah pendaftaran UKM di SIP-UKM dipungut biaya?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Tidak ada pungutan biaya. SIP-UKM adalah sistem internal Politeknik Negeri Banyuwangi dan tidak memproses pembayaran apa pun.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Berapa UKM yang boleh saya ajukan dalam satu semester?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Sistem tidak membatasi jumlah unit yang bisa kamu ajukan, selama penerimaan tiap unit sedang dibuka dan kamu belum punya pengajuan aktif di unit yang sama. Keputusan akhir tetap di pengurus masing-masing UKM.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'UKM tujuan saya sedang menutup penerimaan. Apa yang bisa saya lakukan?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Pantau label penerimaan di direktori halaman ini. Pengurus unit yang membuka dan menutup periode penerimaan, dan belum ada notifikasi otomatis saat periode baru dibuka.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Bagaimana pengurus UKM mendapat akses dashboard?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Akun dengan peran pengurus UKM disiapkan oleh Bagian Kemahasiswaan atau Pengurus Inti UKM. Setelah akun aktif, dashboard pengurus langsung terbuka untuk unit yang menjadi tanggung jawabnya.'],
+                    ],
+                ],
+            ],
+            [
+                '@type' => 'ItemList',
+                '@id' => route('home').'#direktori',
+                'name' => 'Direktori UKM Politeknik Negeri Banyuwangi',
+                'numberOfItems' => $ukm->count(),
+                'itemListElement' => $ukm->values()->map(fn ($item, $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $item->nama,
+                    'description' => $item->deskripsi,
+                    'url' => route('home').'#direktori',
+                ])->all(),
+            ],
+        ],
+    ];
 @endphp
 
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
     <head>
-        @include('partials.head', ['title' => 'Direktori Unit Kegiatan Mahasiswa'])
+        @include('partials.head', [
+            'title' => 'Direktori Unit Kegiatan Mahasiswa Politeknik Negeri Banyuwangi',
+            'description' => $deskripsiSitus,
+            'robots' => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+            'canonical' => route('home'),
+            'ogImage' => asset('images/og-image.png'),
+        ])
+
+        <script type="application/ld+json">
+            {!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

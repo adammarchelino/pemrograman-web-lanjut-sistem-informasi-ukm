@@ -1,2 +1,21 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /ukm
+Disallow: /users
+Disallow: /pengurus
+Disallow: /mahasiswa
+Disallow: /kemahasiswaan
+Disallow: /tiket-saya
+Disallow: /katalog-ukm
+Disallow: /pendaftaran-anggota
+Disallow: /account
+Disallow: /email
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /user
+
+Sitemap: https://sip-ukm.xyz/sitemap.xml
